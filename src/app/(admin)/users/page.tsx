@@ -5,39 +5,50 @@ import { useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Search,
   UserRoundCheck,
-  Users,
 } from "lucide-react";
-import { crmUsers, type UserStatus } from "@/lib/mock-data/users";
+import { useUsers } from "@/lib/api/users";
+import {
+  formatPhone,
+  formatTimestamp,
+  getStageLabel,
+  getUserId,
+  getUserStatus,
+  matchesStageFilter,
+} from "@/lib/users";
+import { STAGE_FILTER_OPTIONS, type UserStatus } from "@/types/users";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 5;
 const statusFilters: Array<"All" | UserStatus> = ["All", "Active", "Paused"];
-const stageFilters: Array<"All" | "Believe" | "Trust" | "Reign"> = ["All", "Believe", "Trust", "Reign"];
 
 export default function UsersPage() {
+  const { data: users = [], isLoading, error } = useUsers();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"All" | UserStatus>("All");
-  const [stageFilter, setStageFilter] = useState<"All" | "Believe" | "Trust" | "Reign">("All");
+  const [stageFilter, setStageFilter] = useState<(typeof STAGE_FILTER_OPTIONS)[number]>("All");
   const [page, setPage] = useState(1);
 
   const filteredUsers = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
 
-    return crmUsers.filter((user) => {
-      const matchesStatus =
-        statusFilter === "All" || user.status === statusFilter;
-      const matchesStage =
-        stageFilter === "All" || user.stage.startsWith(stageFilter);
+    return users.filter((user) => {
+      const status = getUserStatus(user);
+      const name = (user.name || "").toLowerCase();
+      const phone = formatPhone(user.phone).toLowerCase();
+
+      const matchesStatus = statusFilter === "All" || status === statusFilter;
+      const matchesStage = matchesStageFilter(user, stageFilter);
       const matchesQuery =
         normalizedQuery.length === 0 ||
-        user.name.toLowerCase().includes(normalizedQuery) ||
-        user.phone.toLowerCase().includes(normalizedQuery);
+        name.includes(normalizedQuery) ||
+        phone.includes(normalizedQuery);
 
       return matchesStatus && matchesStage && matchesQuery;
     });
-  }, [query, statusFilter, stageFilter]);
+  }, [users, query, statusFilter, stageFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
@@ -56,7 +67,7 @@ export default function UsersPage() {
     setPage(1);
   }
 
-  function updateStage(stage: "All" | "Believe" | "Trust" | "Reign") {
+  function updateStage(stage: (typeof STAGE_FILTER_OPTIONS)[number]) {
     setStageFilter(stage);
     setPage(1);
   }
@@ -65,23 +76,13 @@ export default function UsersPage() {
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <p className="text-sm font-medium text-text-secondary">
-            User management CRM
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            ASK Users
-          </h2>
+
           <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
             Search users by name or phone, review journey progress, and open
             profiles for account actions and journal history.
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface px-4 py-3">
-          <p className="text-xs text-text-secondary">Registered Users</p>
-          <p className="mt-1 text-2xl font-semibold text-primary">
-            {crmUsers.length}
-          </p>
-        </div>
+
       </section>
 
       <section className="rounded-lg border border-border bg-surface shadow-sm">
@@ -102,10 +103,10 @@ export default function UsersPage() {
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={stageFilter}
-              onChange={(e) => updateStage(e.target.value as any)}
+              onChange={(e) => updateStage(e.target.value as (typeof STAGE_FILTER_OPTIONS)[number])}
               className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-text-secondary outline-none transition focus:border-accent focus:ring-1 focus:ring-accent hover:text-primary focus:bg-accent/5 focus:text-primary"
             >
-              {stageFilters.map((stage) => (
+              {STAGE_FILTER_OPTIONS.map((stage) => (
                 <option key={stage} value={stage} className="bg-background text-text-primary checked:bg-accent/20 checked:text-primary">
                   {stage === "All" ? "All Stages" : `${stage} Stage`}
                 </option>
@@ -132,95 +133,115 @@ export default function UsersPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-left text-sm whitespace-nowrap">
-            <thead>
-              <tr className="border-b border-border text-xs uppercase text-text-secondary">
-                <th className="px-5 py-3 font-semibold">Name</th>
-                <th className="px-5 py-3 font-semibold">Phone Number</th>
-                <th className="px-5 py-3 font-semibold">Journey Stage</th>
-                <th className="px-5 py-3 font-semibold">Current Streak</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Profile</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visibleUsers.map((user) => (
-                <tr key={user.id} className="border-b border-border/70">
-                  <td className="px-5 py-4">
-                    <p className="font-semibold text-primary">{user.name}</p>
-                    <p className="mt-1 text-xs text-text-secondary">
-                      Joined {user.joinedAt}
-                    </p>
-                  </td>
-                  <td className="px-5 py-4 text-text-secondary">
-                    {user.phone}
-                  </td>
-                  <td className="px-5 py-4">
-                    <span className="inline-flex rounded-lg bg-background px-2.5 py-1 text-xs font-semibold text-primary">
-                      {user.stage}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-text-secondary">
-                    {user.streak} days
-                  </td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={cn(
-                        "inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold",
-                        user.status === "Active"
-                          ? "bg-success/20 text-primary"
-                          : "bg-accent/20 text-primary",
-                      )}
-                    >
-                      {user.status}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <Link
-                      href={`/users/${user.id}`}
-                      className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-background"
-                    >
-                      <UserRoundCheck className="size-4" aria-hidden="true" />
-                      View
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-text-secondary">
-            Showing {visibleUsers.length} of {filteredUsers.length} users
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-              disabled={currentPage === 1}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-45"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="size-4" aria-hidden="true" />
-            </button>
-            <span className="rounded-lg bg-background px-3 py-2 text-sm font-semibold text-primary">
-              Page {currentPage} of {pageCount}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-              disabled={currentPage === pageCount}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-45"
-              aria-label="Next page"
-            >
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
+        {isLoading ? (
+          <div className="flex h-48 items-center justify-center">
+            <Loader2 className="size-8 animate-spin text-accent" />
           </div>
-        </div>
-      </section>
+        ) : error ? (
+          <div className="px-5 py-10 text-center text-sm text-red-600">
+            {(error as Error).message || "Failed to load users."}
+          </div>
+        ) : visibleUsers.length === 0 ? (
+          <div className="px-5 py-10 text-center text-sm text-text-secondary">
+            No users match your current filters.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] border-collapse text-left text-sm whitespace-nowrap">
+              <thead>
+                <tr className="border-b border-border text-xs uppercase text-text-secondary">
+                  <th className="px-5 py-3 font-semibold">Name</th>
+                  <th className="px-5 py-3 font-semibold">Phone Number</th>
+                  <th className="px-5 py-3 font-semibold">Journey Stage</th>
+                  <th className="px-5 py-3 font-semibold">Current Streak</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold">Profile</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleUsers.map((user) => {
+                  const userId = getUserId(user);
+                  const status = getUserStatus(user);
 
+                  return (
+                    <tr key={userId} className="border-b border-border/70">
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-primary">{user.name || "Unnamed user"}</p>
+                        <p className="mt-1 text-xs text-text-secondary">
+                          Joined {formatTimestamp(user.joinedAt || user.createdAt)}
+                        </p>
+                      </td>
+                      <td className="px-5 py-4 text-text-secondary">
+                        {formatPhone(user.phone)}
+                      </td>
+                      <td className="px-5 py-4">
+                        <span className="inline-flex rounded-lg bg-background px-2.5 py-1 text-xs font-semibold text-primary">
+                          {getStageLabel(user.journeyStage, user.journeyDayIndex)}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-text-secondary">
+                        {user.streak ?? 0} days
+                      </td>
+                      <td className="px-5 py-4">
+                        <span
+                          className={cn(
+                            "inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold",
+                            status === "Active"
+                              ? "bg-success/20 text-primary"
+                              : "bg-accent/20 text-primary",
+                          )}
+                        >
+                          {status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <Link
+                          href={`/users/${encodeURIComponent(userId)}`}
+                          className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-background"
+                        >
+                          <UserRoundCheck className="size-4" aria-hidden="true" />
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {!isLoading && !error && filteredUsers.length > 0 && (
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-text-secondary">
+              Showing {visibleUsers.length} of {filteredUsers.length} users
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                disabled={currentPage === 1}
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-45"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+              <span className="rounded-lg bg-background px-3 py-2 text-sm font-semibold text-primary">
+                Page {currentPage} of {pageCount}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
+                disabled={currentPage === pageCount}
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-primary transition-colors hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-45"
+                aria-label="Next page"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

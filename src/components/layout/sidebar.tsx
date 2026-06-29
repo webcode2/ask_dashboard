@@ -8,6 +8,7 @@ import {
   BookOpen,
   LogOut,
   Megaphone,
+  ScrollText,
   Settings,
   Sparkles,
   Users,
@@ -30,7 +31,13 @@ export const navItems = [
   },
   { title: "Users", href: "/users", icon: Users, permission: "users" },
   { title: "Prayers", href: "/prayers", icon: BookOpen, permission: "prayers" },
-  { title: "Quizzes", href: "/quests", icon: Sparkles, permission: "quests" },
+  { title: "Quests", href: "/quests", icon: Sparkles, permission: "quests" },
+  {
+    title: "Logs",
+    href: "/logs",
+    icon: ScrollText,
+    permission: "logs",
+  },
   {
     title: "Broadcasts",
     href: "/broadcasts",

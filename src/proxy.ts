@@ -6,7 +6,8 @@ const protectedRoutes = [
   "/prayers",
   "/quests",
   "/broadcasts",
-  "/settings",
+  "/staffs",
+  "/profile",
 ];
 
 export function proxy(request: NextRequest) {
@@ -37,6 +38,7 @@ export const config = {
     "/prayers/:path*",
     "/quests/:path*",
     "/broadcasts/:path*",
-    "/settings/:path*",
+    "/staffs/:path*",
+    "/profile/:path*",
   ],
 };

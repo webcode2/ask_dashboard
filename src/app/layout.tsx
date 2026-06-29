@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { cookies } from "next/headers";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
-import { mockAdminUser } from "@/lib/auth";
+import Providers from "./providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,10 +25,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const hasSession = cookieStore.has("admin-session");
-  const initialUser = hasSession ? mockAdminUser : null;
-
   return (
     <html
       lang="en"
@@ -38,7 +33,9 @@ export default async function RootLayout({
     >
       <body className="min-h-full bg-background text-text-primary">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
+          <Providers>
+            <AuthProvider>{children}</AuthProvider>
+          </Providers>
         </ThemeProvider>
       </body>
     </html>

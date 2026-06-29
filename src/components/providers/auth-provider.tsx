@@ -4,30 +4,60 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { mockAdminUser, type AdminUser } from "@/lib/auth";
+import { fetchCurrentStaff } from "@/lib/api/auth";
+import {
+  isAuthBypassEnabled,
+  isFirebaseConfigured,
+  loginWithEmailPassword,
+  loginWithGooglePopup,
+  logoutFirebase,
+  subscribeToAuthChanges,
+} from "@/lib/firebase";
 
 type AuthContextValue = {
   user: AdminUser | null;
-  loginWithEmail: (email: string) => void;
-  loginWithGoogle: () => void;
+  isLoading: boolean;
+  authError: string | null;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<AdminUser>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function hasSessionCookie() {
-  if (typeof document === "undefined") {
-    return false;
-  }
+function staffToAdminUser(staff: {
+  uid: string;
+  name: string;
+  email: string;
+  role: AdminUser["role"];
+}): AdminUser {
+  return {
+    id: staff.uid,
+    name: staff.name,
+    email: staff.email,
+    role: staff.role,
+    avatarFallback: staff.name
+      .split(" ")
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2),
+  };
+}
 
-  return document.cookie
-    .split(";")
-    .some((cookie) => cookie.trim().startsWith("admin-session="));
+function setSessionCookie(active: boolean) {
+  if (active) {
+    document.cookie = "admin-session=1; path=/; max-age=604800; SameSite=Lax";
+  } else {
+    document.cookie = "admin-session=; path=/; max-age=0; SameSite=Lax";
+  }
 }
 
 export function AuthProvider({
@@ -38,49 +68,118 @@ export function AuthProvider({
   initialUser?: AdminUser | null;
 }) {
   const [user, setUser] = useState<AdminUser | null>(initialUser);
+  const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
-  const setMockSession = useCallback(() => {
-    document.cookie = "admin-session=mock; path=/; max-age=604800; SameSite=Lax";
+  const hydrateStaffProfile = useCallback(async () => {
+    const staff = await fetchCurrentStaff();
+    setUser(staffToAdminUser(staff));
+    setSessionCookie(true);
+    setAuthError(null);
   }, []);
 
+  useEffect(() => {
+    if (isAuthBypassEnabled()) {
+      setIsLoading(false);
+      return;
+    }
+
+    if (!isFirebaseConfigured()) {
+      setIsLoading(false);
+      setAuthError("Firebase auth is not configured.");
+      return;
+    }
+
+    const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
+      setIsLoading(true);
+
+      if (!firebaseUser) {
+        setUser(null);
+        setSessionCookie(false);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        await hydrateStaffProfile();
+      } catch (error) {
+        setUser(null);
+        setSessionCookie(false);
+        setAuthError((error as Error).message || "Unable to verify staff access.");
+        await logoutFirebase();
+      } finally {
+        setIsLoading(false);
+      }
+    });
+
+    return unsubscribe;
+  }, [hydrateStaffProfile]);
+
   const loginWithEmail = useCallback(
-    (email: string) => {
-      void email;
-      setMockSession();
-      setUser(mockAdminUser);
+    async (email: string, password: string) => {
+      setAuthError(null);
+
+      if (isAuthBypassEnabled()) {
+        setSessionCookie(true);
+        setUser({ ...mockAdminUser, email: email.trim() || mockAdminUser.email });
+        return;
+      }
+
+      await loginWithEmailPassword(email, password);
+      await hydrateStaffProfile();
     },
-    [setMockSession],
+    [hydrateStaffProfile],
   );
 
-  const loginWithGoogle = useCallback(() => {
-    setMockSession();
-    setUser(mockAdminUser);
-  }, [setMockSession]);
+  const loginWithGoogle = useCallback(async () => {
+    setAuthError(null);
+
+    if (isAuthBypassEnabled()) {
+      setSessionCookie(true);
+      setUser(mockAdminUser);
+      return;
+    }
+
+    await loginWithGooglePopup();
+    await hydrateStaffProfile();
+  }, [hydrateStaffProfile]);
 
   const logout = useCallback(() => {
-    document.cookie = "admin-session=; path=/; max-age=0; SameSite=Lax";
+    setSessionCookie(false);
     setUser(null);
+    setAuthError(null);
+    void logoutFirebase();
   }, []);
 
   const updateUser = useCallback((updates: Partial<AdminUser>) => {
     setUser((prev) => {
       if (!prev) return null;
-      let newFallback = prev.avatarFallback;
+
+      let avatarFallback = prev.avatarFallback;
       if (updates.name) {
-        newFallback = updates.name
+        avatarFallback = updates.name
           .split(" ")
-          .map((n) => n[0])
+          .map((part) => part[0])
           .join("")
           .toUpperCase()
           .slice(0, 2);
       }
-      return { ...prev, ...updates, avatarFallback: newFallback };
+
+      return { ...prev, ...updates, avatarFallback };
     });
   }, []);
 
   const value = useMemo(
-    () => ({ user, loginWithEmail, loginWithGoogle, logout, updateUser }),
-    [user, loginWithEmail, loginWithGoogle, logout, updateUser],
+    () => ({
+      user,
+      isLoading,
+      authError,
+      loginWithEmail,
+      loginWithGoogle,
+      logout,
+      updateUser,
+    }),
+    [user, isLoading, authError, loginWithEmail, loginWithGoogle, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

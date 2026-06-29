@@ -13,10 +13,9 @@ import {
   YAxis,
 } from "recharts";
 import {
-  journeyDistributionData,
-  platformGrowthData,
-  userSourceData,
-} from "@/lib/mock-data/dashboard";
+  type ChartDatum,
+  type PlatformGrowthDatum,
+} from "@/types/dashboard";
 
 const chartColors = {
   primary: "var(--primary)",
@@ -29,10 +28,14 @@ const chartColors = {
 
 const pieColors = [chartColors.primary, chartColors.accent, chartColors.success];
 
-export function PlatformGrowthChart() {
+export function PlatformGrowthChart({
+  data,
+}: {
+  data: PlatformGrowthDatum[];
+}) {
   return (
     <ResponsiveContainer width="100%" height={300}>
-      <BarChart data={platformGrowthData} margin={{ top: 10, right: 8, left: -18 }}>
+      <BarChart data={data} margin={{ top: 10, right: 8, left: -18 }}>
         <CartesianGrid stroke={chartColors.border} vertical={false} />
         <XAxis
           dataKey="month"
@@ -44,6 +47,7 @@ export function PlatformGrowthChart() {
           axisLine={false}
           tickLine={false}
           tick={{ fill: chartColors.textSecondary, fontSize: 12 }}
+          allowDecimals={false}
         />
         <Tooltip
           cursor={{ fill: "rgba(196, 149, 106, 0.12)" }}
@@ -56,14 +60,8 @@ export function PlatformGrowthChart() {
         />
         <Bar
           dataKey="ask"
-          name="ASK Bot"
+          name="New sign-ups"
           fill={chartColors.success}
-          radius={[6, 6, 0, 0]}
-        />
-        <Bar
-          dataKey="mobile"
-          name="Mobile App"
-          fill={chartColors.accent}
           radius={[6, 6, 0, 0]}
         />
       </BarChart>
@@ -71,19 +69,19 @@ export function PlatformGrowthChart() {
   );
 }
 
-export function UserSourceChart() {
+export function UserSourceChart({ data }: { data: ChartDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <PieChart>
         <Pie
-          data={userSourceData}
+          data={data}
           dataKey="value"
           nameKey="name"
           innerRadius={58}
           outerRadius={88}
           paddingAngle={4}
         >
-          {userSourceData.map((entry, index) => (
+          {data.map((entry, index) => (
             <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
           ))}
         </Pie>
@@ -100,19 +98,19 @@ export function UserSourceChart() {
   );
 }
 
-export function JourneyDistributionChart() {
+export function JourneyDistributionChart({ data }: { data: ChartDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <PieChart>
         <Pie
-          data={journeyDistributionData}
+          data={data}
           dataKey="value"
           nameKey="name"
           innerRadius={52}
           outerRadius={86}
           paddingAngle={4}
         >
-          {journeyDistributionData.map((entry, index) => (
+          {data.map((entry, index) => (
             <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
           ))}
         </Pie>

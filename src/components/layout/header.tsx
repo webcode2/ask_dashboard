@@ -10,6 +10,26 @@ import { canAccess } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 
+// Map pathnames to specific titles and subtitles
+function getPageHeaders(pathname: string) {
+  if (pathname.startsWith("/quests/create")) return { title: "Create Quest", subtitle: "Content management" };
+  if (pathname.match(/^\/quests\/\d+/)) return { title: "Quest Editor", subtitle: "Content management" };
+  if (pathname.startsWith("/quests")) return { title: "Quest Configuration", subtitle: "Content management" };
+  if (pathname.startsWith("/users")) return { title: "User Management", subtitle: "Audience & Community" };
+  if (pathname.startsWith("/prayers/create")) return { title: "Create Theme", subtitle: "Content management" };
+  if (pathname.match(/^\/prayers\/[^/]+\/prayers/)) return { title: "Prayer Editor", subtitle: "Content management" };
+  if (pathname.match(/^\/prayers\/[^/]+/)) return { title: "Theme Details", subtitle: "Content management" };
+  if (pathname.startsWith("/prayers")) return { title: "Prayer Theme Management", subtitle: "Content management" };
+  if (pathname.startsWith("/logs")) return { title: "Delivery & Error Logs", subtitle: "Operations monitoring" };
+  if (pathname.startsWith("/broadcasts")) return { title: "Broadcast Messages", subtitle: "Communications" };
+  if (pathname.startsWith("/staffs")) return { title: "Staff Directory", subtitle: "Team management" };
+  if (pathname.startsWith("/dashboard")) return { title: "ASK Dashboard", subtitle: "Overview & Analytics" };
+  if (pathname.startsWith("/settings")) return { title: "Settings", subtitle: "System configuration" };
+  if (pathname.startsWith("/profile")) return { title: "My Profile", subtitle: "Account settings" };
+  
+  return { title: "ASK Dashboard", subtitle: "Secure admin workspace" };
+}
+
 export function Header() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
@@ -18,6 +38,7 @@ export function Header() {
 
   const role = user?.role ?? "editor";
   const visibleItems = navItems.filter((item) => canAccess(role, item.permission));
+  const { title, subtitle } = getPageHeaders(pathname);
 
   function handleLogout() {
     logout();
@@ -37,10 +58,10 @@ export function Header() {
           </button>
           <div>
             <p className="hidden text-sm font-medium text-text-secondary sm:block">
-              Secure admin workspace
+              {subtitle}
             </p>
             <h1 className="text-xl font-semibold text-primary sm:text-2xl">
-              ASK Dashboard
+              {title}
             </h1>
           </div>
         </div>
