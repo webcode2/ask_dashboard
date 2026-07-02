@@ -19,6 +19,7 @@ import {
   logoutFirebase,
   subscribeToAuthChanges,
 } from "@/lib/firebase";
+import { sanitizeStaffAccessError } from "@/lib/user-facing-errors";
 
 type AuthContextValue = {
   user: AdminUser | null;
@@ -103,7 +104,7 @@ export function AuthProvider({
       } catch (error) {
         setUser(null);
         setSessionCookie(false);
-        setAuthError((error as Error).message || "Unable to verify staff access.");
+        setAuthError(sanitizeStaffAccessError(error));
         await logoutFirebase();
       } finally {
         setIsInitializing(false);

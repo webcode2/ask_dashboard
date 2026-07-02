@@ -26,14 +26,23 @@ export async function getAuthHeaders(): Promise<Record<string, string>> {
 
 export async function parseApiError(res: Response, fallback: string): Promise<string> {
   const text = await res.text();
+  let rawMessage = fallback;
+
   try {
     const errorData = JSON.parse(text) as { error?: string; details?: string };
-    if (errorData.details) return `${errorData.error || fallback}: ${errorData.details}`;
-    return errorData.error || fallback;
-  } catch {
-    if (res.status === 404) {
-      return `${fallback} (API route not found — redeploy adminApi)`;
+    if (errorData.details) {
+      rawMessage = `${errorData.error || fallback}: ${errorData.details}`;
+    } else {
+      rawMessage = errorData.error || fallback;
     }
-    return text.trim().slice(0, 200) || fallback;
+  } catch {
+    if (res.status === 404 && process.env.NODE_ENV !== "production") {
+      rawMessage = `${fallback} (API route not found — redeploy adminApi)`;
+    } else if (text.trim()) {
+      rawMessage = text.trim().slice(0, 200);
+    }
   }
+
+  const { sanitizeApiErrorMessage } = await import("@/lib/user-facing-errors");
+  return sanitizeApiErrorMessage(rawMessage, res.status, fallback);
 }

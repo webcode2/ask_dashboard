@@ -8,18 +8,21 @@ export const firebaseProjectHost =
 
 /**
  * Domain used by Firebase Auth (Google popup/redirect).
- * Local dev: use firebaseProjectHost — Firebase authorized domains only accept "localhost", not "localhost:3000".
- * Production custom domain: set NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN to your app host + keep /__/auth proxy in next.config.ts.
+ * Local dev: falls back to firebaseProjectHost — add "localhost" in Firebase authorized domains.
+ * Production: set NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=dashboard.askadonai.com on the host.
  */
 export const firebaseAuthDomain =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || firebaseProjectHost;
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
+  (projectId === "askwhatsappbot" ? "dashboard.askadonai.com" : firebaseProjectHost);
 
+/**
+ * Firebase web client config — auth only.
+ * Firestore, staff data, and media uploads go through adminApi (not the browser SDK).
+ */
 export const firebasePublicConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: firebaseAuthDomain,
   projectId,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 

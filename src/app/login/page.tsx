@@ -8,9 +8,10 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { isAuthBypassEnabled, isFirebaseConfigured } from "@/lib/firebase";
-import { firebaseAuthDomain } from "@/lib/firebase-config";
 import { GoogleSignInButton } from "@/components/ui/google-sign-in-button";
+import { GoogleSignInDomainHint } from "@/components/auth/google-sign-in-domain-hint";
 import { bootstrapSuperadmin, fetchBootstrapStatus, type BootstrapStatus } from "@/lib/api/auth";
+import { sanitizeAuthError } from "@/lib/user-facing-errors";
 
 function LoginForm() {
   const router = useRouter();
@@ -75,7 +76,7 @@ function LoginForm() {
       await loginWithEmail(email, password);
       router.push(nextPath);
     } catch (err) {
-      setError((err as Error).message || "Sign in failed.");
+      setError(sanitizeAuthError(err, "Sign in failed. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -89,7 +90,7 @@ function LoginForm() {
       await loginWithGoogle();
       router.push(nextPath);
     } catch (err) {
-      setError((err as Error).message || "Google sign in failed.");
+      setError(sanitizeAuthError(err, "Google sign-in failed. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -110,7 +111,7 @@ function LoginForm() {
       await loginWithEmail(setupEmail.trim(), setupPassword);
       router.push(nextPath);
     } catch (err) {
-      setError((err as Error).message || "Setup failed.");
+      setError(sanitizeAuthError(err, "Setup failed. Please try again."));
     } finally {
       setSubmitting(false);
     }
@@ -314,10 +315,7 @@ function LoginForm() {
             >
               Continue with Google
             </GoogleSignInButton>
-            <p className="mt-3 text-center text-xs text-text-muted">
-              Google will show sign-in for{" "}
-              <span className="font-medium text-text-secondary">{firebaseAuthDomain}</span>
-            </p>
+            <GoogleSignInDomainHint />
           </>
         )}
           </>
