@@ -96,18 +96,8 @@ export default function StaffsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">System Administration</p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            Staff Directory
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
-            Manage dashboard access, assign roles, and revoke privileges. Passwords are stored
-            securely in Firebase Auth — never in plain text.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-end">
+        <div className="flex w-full items-center justify-end gap-3 lg:w-auto">
           {!canManage && (
             <div className="flex items-center gap-2 rounded-lg border border-accent/20 bg-accent/10 px-4 py-3 text-sm text-accent">
               <ShieldAlert className="size-5" />
@@ -130,7 +120,7 @@ export default function StaffsPage() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+      <section className="overflow-hidden rounded-lg border border-border bg-bg-secondary shadow-sm">
         {isLoading ? (
           <div className="flex h-48 items-center justify-center">
             <Loader2 className="size-8 animate-spin text-accent" />
@@ -155,13 +145,27 @@ export default function StaffsPage() {
               <tbody className="divide-y divide-border/50">
                 {staffList.map((staff) => {
                   const uiStatus = mapStaffStatusToUi(staff.status);
+                  const lastSeen = (() => {
+                    if (!staff.lastSeen) return "Never";
+                    const date = new Date(staff.lastSeen);
+                    if (Number.isNaN(date.getTime())) return "Never";
+                    // Backend uses epoch as sentinel for "unknown"
+                    if (date.getTime() <= 0) return "Never";
+                    return date.toLocaleString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "2-digit",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    });
+                  })();
 
                   return (
                     <tr key={staff.uid} className="transition-colors hover:bg-background/50">
                       <td className="px-6 py-4">
                         <p className="font-semibold text-primary">{staff.name}</p>
                         <p className="mt-1 text-xs text-text-secondary">
-                          Last seen: {staff.lastSeen || "Never"}
+                          Last seen: {lastSeen}
                         </p>
                       </td>
                       <td className="px-6 py-4 text-text-secondary">{staff.email}</td>

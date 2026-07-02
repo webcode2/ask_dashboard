@@ -1,3 +1,5 @@
+import type { ContentAuthor, PublishStatus } from "@/types/content";
+
 export type FirestoreTimestamp = {
   _seconds: number;
   _nanoseconds?: number;
@@ -9,6 +11,9 @@ export type PrayerTheme = {
   category: string;
   menuOrder: number;
   available: boolean;
+  createdBy?: ContentAuthor | null;
+  publishedBy?: ContentAuthor | null;
+  publishedAt?: FirestoreTimestamp | string | null;
   createdAt?: FirestoreTimestamp | string | null;
   updatedAt?: FirestoreTimestamp | string | null;
 };
@@ -24,6 +29,10 @@ export type Prayer = {
   reference: string;
   reflectionQuestion: string;
   index: number;
+  status?: PublishStatus;
+  createdBy?: ContentAuthor | null;
+  publishedBy?: ContentAuthor | null;
+  publishedAt?: FirestoreTimestamp | string | null;
   createdAt?: FirestoreTimestamp | string | null;
   updatedAt?: FirestoreTimestamp | string | null;
 };
@@ -49,12 +58,14 @@ export type PrayerUpdatePayload = Partial<
     | "reference"
     | "reflectionQuestion"
     | "index"
+    | "status"
   >
 >;
 
 export type PrayerCreatePayload = PrayerUpdatePayload & {
   title: string;
   index: number;
+  status?: PublishStatus;
 };
 
 export const THEME_CATEGORIES = [

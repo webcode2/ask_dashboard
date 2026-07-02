@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export const prayerInputClassName =
-  "w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
 
 export function FormField({
   label,

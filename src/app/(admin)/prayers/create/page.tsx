@@ -16,7 +16,7 @@ export default function CreateThemePage() {
     displayName: "",
     category: THEME_CATEGORIES[1] as string,
     menuOrder: 1,
-    available: true,
+    available: false,
   });
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -58,7 +58,7 @@ export default function CreateThemePage() {
         Back to themes
       </Link>
 
-      <section className="rounded-lg border border-border bg-surface p-6 shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary p-6 shadow-sm">
         <h2 className="text-xl font-semibold text-primary">Create Prayer Theme</h2>
         <p className="mt-2 text-sm text-text-secondary">
           Add a new KNOCK theme. The theme ID becomes the Firestore document key.
@@ -72,7 +72,7 @@ export default function CreateThemePage() {
                 setForm((prev) => ({ ...prev, themeId: event.target.value }))
               }
               placeholder="e.g. healing"
-              className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none focus:border-accent"
+              className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"
             />
           </Field>
 
@@ -83,7 +83,7 @@ export default function CreateThemePage() {
                 setForm((prev) => ({ ...prev, displayName: event.target.value }))
               }
               placeholder="Healing — physical, emotional, mental"
-              className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none focus:border-accent"
+              className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"
             />
           </Field>
 
@@ -93,7 +93,7 @@ export default function CreateThemePage() {
               onChange={(event) =>
                 setForm((prev) => ({ ...prev, category: event.target.value }))
               }
-              className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none focus:border-accent"
+              className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"
             >
               {THEME_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
@@ -114,7 +114,7 @@ export default function CreateThemePage() {
                   menuOrder: Number(event.target.value),
                 }))
               }
-              className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm text-text-primary outline-none focus:border-accent"
+              className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"
             />
           </Field>
 

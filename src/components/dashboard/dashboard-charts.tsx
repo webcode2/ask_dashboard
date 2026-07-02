@@ -21,18 +21,31 @@ const chartColors = {
   primary: "var(--primary)",
   accent: "var(--accent)",
   success: "var(--success)",
+  info: "color-mix(in srgb, var(--accent) 55%, var(--success))",
+  warning: "color-mix(in srgb, var(--accent) 70%, var(--primary))",
   border: "var(--border)",
   textSecondary: "var(--text-secondary)",
   surface: "var(--surface)",
 };
 
-const pieColors = [chartColors.primary, chartColors.accent, chartColors.success];
+const pieColors = [
+  chartColors.success,
+  chartColors.accent,
+  chartColors.info,
+  chartColors.warning,
+  chartColors.primary,
+];
+
+export function pieColorForIndex(index: number): string {
+  return pieColors[index % pieColors.length];
+}
 
 export function PlatformGrowthChart({
   data,
 }: {
   data: PlatformGrowthDatum[];
 }) {
+  const hasMobile = data.some((datum) => Boolean(datum.mobile));
   return (
     <ResponsiveContainer width="100%" height={300}>
       <BarChart data={data} margin={{ top: 10, right: 8, left: -18 }}>
@@ -61,9 +74,17 @@ export function PlatformGrowthChart({
         <Bar
           dataKey="ask"
           name="New sign-ups"
-          fill={chartColors.success}
+          fill={chartColors.accent}
           radius={[6, 6, 0, 0]}
         />
+        {hasMobile ? (
+          <Bar
+            dataKey="mobile"
+            name="Returning / mobile"
+            fill={chartColors.success}
+            radius={[6, 6, 0, 0]}
+          />
+        ) : null}
       </BarChart>
     </ResponsiveContainer>
   );
@@ -82,7 +103,7 @@ export function UserSourceChart({ data }: { data: ChartDatum[] }) {
           paddingAngle={4}
         >
           {data.map((entry, index) => (
-            <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
+            <Cell key={entry.name} fill={pieColorForIndex(index)} />
           ))}
         </Pie>
         <Tooltip
@@ -111,7 +132,7 @@ export function JourneyDistributionChart({ data }: { data: ChartDatum[] }) {
           paddingAngle={4}
         >
           {data.map((entry, index) => (
-            <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
+            <Cell key={entry.name} fill={pieColorForIndex(index)} />
           ))}
         </Pie>
         <Tooltip

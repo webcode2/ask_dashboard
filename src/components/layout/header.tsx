@@ -19,13 +19,18 @@ function getPageHeaders(pathname: string) {
   if (pathname.startsWith("/prayers/create")) return { title: "Create Theme", subtitle: "Content management" };
   if (pathname.match(/^\/prayers\/[^/]+\/prayers/)) return { title: "Prayer Editor", subtitle: "Content management" };
   if (pathname.match(/^\/prayers\/[^/]+/)) return { title: "Theme Details", subtitle: "Content management" };
-  if (pathname.startsWith("/prayers")) return { title: "Prayer Theme Management", subtitle: "Content management" };
+  if (pathname.startsWith("/prayers")) return { title: "Prayer Theme Management", subtitle: "KNOCK prayer themes" };
   if (pathname.startsWith("/logs")) return { title: "Delivery & Error Logs", subtitle: "Operations monitoring" };
-  if (pathname.startsWith("/broadcasts")) return { title: "Broadcast Messages", subtitle: "Communications" };
-  if (pathname.startsWith("/staffs")) return { title: "Staff Directory", subtitle: "Team management" };
+  if (pathname.startsWith("/broadcasts/history")) {
+    return { title: "Notification History", subtitle: "Broadcasts & communications" };
+  }
+  if (pathname.startsWith("/broadcasts")) {
+    return { title: "Publish Notification", subtitle: "Broadcasts & communications" };
+  }
+  if (pathname.startsWith("/staffs")) return { title: "Staff Directory", subtitle: "System Administration" };
   if (pathname.startsWith("/dashboard")) return { title: "ASK Dashboard", subtitle: "Overview & Analytics" };
   if (pathname.startsWith("/settings")) return { title: "Settings", subtitle: "System configuration" };
-  if (pathname.startsWith("/profile")) return { title: "My Profile", subtitle: "Account settings" };
+  if (pathname.startsWith("/profile")) return { title: "My Profile", subtitle: "Admin Profile" };
   
   return { title: "ASK Dashboard", subtitle: "Secure admin workspace" };
 }
@@ -47,11 +52,11 @@ export function Header() {
 
   return (
     <>
-      <header className="flex min-h-20 items-center justify-between border-b border-border bg-background px-4 sm:px-6 lg:px-8">
+      <header className="flex min-h-20 items-center justify-between border-b border-border bg-bg-primary/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
         <div className="flex items-center gap-4">
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-lg text-text-secondary hover:bg-surface hover:text-primary lg:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-secondary hover:text-primary lg:hidden"
             onClick={() => setIsMobileMenuOpen(true)}
           >
             <Menu className="size-6" />
@@ -60,15 +65,15 @@ export function Header() {
             <p className="hidden text-sm font-medium text-text-secondary sm:block">
               {subtitle}
             </p>
-            <h1 className="text-xl font-semibold text-primary sm:text-2xl">
+            <h1 className="font-serif text-xl font-semibold text-primary sm:text-2xl">
               {title}
             </h1>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <Link href="/profile" className="hidden items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 sm:flex hover:border-primary transition-colors">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-accent/20 text-primary">
+          <Link href="/profile" className="hidden items-center gap-3 rounded-2xl border border-border bg-bg-secondary px-3 py-2 shadow-sm sm:flex hover:border-accent/40 transition-colors">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--glow-accent)] text-accent">
               <ShieldCheck className="size-4" aria-hidden="true" />
             </span>
             <span>
@@ -86,7 +91,7 @@ export function Header() {
       {/* Mobile Nav Overlay */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex bg-black/60 backdrop-blur-sm lg:hidden">
-          <div className="flex h-full w-4/5 max-w-sm flex-col bg-surface p-6 shadow-2xl animate-in slide-in-from-left duration-300">
+          <div className="flex h-full w-4/5 max-w-sm flex-col bg-bg-secondary p-6 shadow-2xl animate-in slide-in-from-left duration-300">
             <div className="flex items-center justify-between">
               <span className="text-lg font-semibold text-primary">Menu</span>
               <button

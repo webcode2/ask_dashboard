@@ -33,12 +33,6 @@ export const navItems = [
   { title: "Prayers", href: "/prayers", icon: BookOpen, permission: "prayers" },
   { title: "Quests", href: "/quests", icon: Sparkles, permission: "quests" },
   {
-    title: "Logs",
-    href: "/logs",
-    icon: ScrollText,
-    permission: "logs",
-  },
-  {
     title: "Broadcasts",
     href: "/broadcasts",
     icon: Megaphone,
@@ -49,6 +43,12 @@ export const navItems = [
     href: "/staffs",
     icon: Users,
     permission: "staffs",
+  },
+  {
+    title: "Logs",
+    href: "/logs",
+    icon: ScrollText,
+    permission: "logs",
   },
 ];
 
@@ -68,7 +68,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-border bg-surface py-5 transition-all duration-300 lg:flex",
+        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r border-border bg-bg-secondary py-5 transition-all duration-300 lg:flex",
         isCollapsed ? "w-20 px-2" : "w-72 px-4"
       )}
     >
@@ -119,7 +119,7 @@ export function Sidebar() {
               href={item.href}
               title={isCollapsed ? item.title : undefined}
               className={cn(
-                "flex h-11 items-center rounded-lg text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-primary",
+                "flex h-11 items-center rounded-lg text-sm font-medium text-text-secondary transition-colors hover:bg-bg-primary hover:text-primary",
                 isCollapsed ? "justify-center px-0" : "gap-3 px-3",
                 active &&
                   "bg-primary text-background hover:bg-primary hover:text-background"
@@ -139,7 +139,7 @@ export function Sidebar() {
           onClick={handleLogout}
           title={isCollapsed ? "Logout" : undefined}
           className={cn(
-            "flex w-full items-center rounded-lg py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-primary",
+            "flex w-full items-center rounded-lg py-2.5 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-primary hover:text-primary",
             isCollapsed ? "justify-center px-0" : "gap-3 px-3"
           )}
         >

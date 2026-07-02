@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Sparkles, ArrowRight, BookOpen, LayoutGrid, List, Trash2, Plus, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useQuests, useDeleteQuest } from "@/lib/api/quests";
 import { cn } from "@/lib/utils";
+import { ContentAttribution } from "@/components/ui/content-attribution";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { DeleteModal } from "@/components/ui/delete-modal";
 
@@ -17,11 +18,20 @@ function QuestsPageInner() {
 
   // Read current page from URL, fallback to 1
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+  const limit = [20, 30, 40, 50].includes(Number(searchParams.get("limit")))
+    ? Number(searchParams.get("limit"))
+    : 20;
+  const weekNumberFilter = searchParams.get("weekNumber")?.trim() || "";
+  const levelFilter = searchParams.get("level")?.trim() || "";
 
   // Persist the view preference to local storage
   const [view, setView] = useLocalStorage<"grid" | "list">("quest-list-view", "grid");
 
-  const { data, isLoading } = useQuests(page);
+  const weekNumberValue = weekNumberFilter ? Number(weekNumberFilter) : undefined;
+  const { data, isLoading } = useQuests(page, limit, {
+    weekNumber: Number.isFinite(weekNumberValue) ? weekNumberValue : undefined,
+    level: levelFilter || undefined,
+  });
   const quests = data?.quests || [];
   const totalPages = data?.totalPages || 1;
 
@@ -30,6 +40,34 @@ function QuestsPageInner() {
   const setPage = useCallback((newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', String(newPage));
+    router.replace(`/quests?${params.toString()}`, { scroll: false });
+  }, [router, searchParams]);
+
+  const setLimit = useCallback((newLimit: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("limit", String(newLimit));
+    params.set("page", "1");
+    router.replace(`/quests?${params.toString()}`, { scroll: false });
+  }, [router, searchParams]);
+
+  const applyFilters = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    const currentWeek = params.get("weekNumber")?.trim() || "";
+    const currentLevel = params.get("level")?.trim() || "";
+
+    // Keep existing values if present; these are controlled by inputs below.
+    if (currentWeek) params.set("weekNumber", currentWeek);
+    if (currentLevel) params.set("level", currentLevel);
+
+    params.set("page", "1");
+    router.replace(`/quests?${params.toString()}`, { scroll: false });
+  }, [router, searchParams]);
+
+  const setFilterParam = useCallback((key: "weekNumber" | "level", value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value.trim()) params.set(key, value.trim());
+    else params.delete(key);
+    params.set("page", "1");
     router.replace(`/quests?${params.toString()}`, { scroll: false });
   }, [router, searchParams]);
 
@@ -60,6 +98,36 @@ function QuestsPageInner() {
           </p>
         </div>
         <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-2 text-sm text-text-secondary lg:flex">
+            <span>Week</span>
+            <input
+              value={weekNumberFilter}
+              onChange={(e) => setFilterParam("weekNumber", e.target.value)}
+              inputMode="numeric"
+              placeholder="e.g. 12"
+              className="h-9 w-24 rounded-lg border border-border bg-background px-2 text-sm text-text-primary"
+            />
+            <span>Level</span>
+            <input
+              value={levelFilter}
+              onChange={(e) => setFilterParam("level", e.target.value)}
+              placeholder="exact match"
+              className="h-9 w-40 rounded-lg border border-border bg-background px-2 text-sm text-text-primary"
+            />
+          </div>
+          <div className="flex items-center gap-2 text-sm text-text-secondary">
+            <span>Per page</span>
+            <select
+              value={limit}
+              onChange={(e) => setLimit(Number(e.target.value))}
+              className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-text-primary"
+            >
+              <option value={20}>20</option>
+              <option value={30}>30</option>
+              <option value={40}>40</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
           <div className="flex rounded-lg border border-border bg-background p-1">
             <button
               onClick={() => setView("grid")}
@@ -93,7 +161,7 @@ function QuestsPageInner() {
       </section>
 
       {isLoading ? (
-        <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+        <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
           <Loader2 className="size-8 animate-spin text-accent" />
         </div>
       ) : quests.length === 0 ? (
@@ -103,7 +171,7 @@ function QuestsPageInner() {
           </div>
           <h3 className="mb-3 text-2xl font-bold text-primary tracking-tight">Your Quest Journey Begins Here</h3>
           <p className="mb-8 max-w-md text-base text-text-secondary leading-relaxed">
-            You haven't created any quests yet. Start building your interactive weekly content, readings, and daily activities to engage your community!
+            You haven&apos;t created any quests yet. Start building your interactive weekly content, readings, and daily activities to engage your community!
           </p>
           <button
             onClick={handleCreateWeek}
@@ -119,7 +187,7 @@ function QuestsPageInner() {
             <Link
               key={quest.weekNumber}
               href={`/quests/${quest.weekNumber}`}
-              className="group relative flex flex-col rounded-lg border border-border bg-surface p-5 transition-all hover:border-accent hover:shadow-sm"
+              className="group relative flex flex-col rounded-lg border border-border bg-bg-secondary p-5 transition-all hover:border-accent hover:shadow-sm"
             >
               <div className="mb-4 flex items-center justify-between">
                 <div className="flex flex-wrap items-center gap-2">
@@ -156,6 +224,11 @@ function QuestsPageInner() {
               <p className="mt-auto line-clamp-2 text-sm text-text-secondary">
                 {quest.weekIntro}
               </p>
+              <ContentAttribution
+                className="mt-3"
+                createdBy={quest.createdBy}
+                publishedBy={quest.publishedBy}
+              />
             </Link>
           ))}
         </section>
@@ -165,7 +238,7 @@ function QuestsPageInner() {
             <Link
               key={quest.weekNumber}
               href={`/quests/${quest.weekNumber}`}
-              className="group flex flex-col items-start gap-4 rounded-lg border border-border bg-surface p-4 transition-all hover:border-accent hover:shadow-sm sm:flex-row sm:items-center"
+              className="group flex flex-col items-start gap-4 rounded-lg border border-border bg-bg-secondary p-4 transition-all hover:border-accent hover:shadow-sm sm:flex-row sm:items-center"
             >
               <div className="flex w-32 shrink-0 flex-col items-start gap-1">
                 <span className="inline-flex items-center rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
@@ -211,6 +284,33 @@ function QuestsPageInner() {
         </section>
       )}
 
+      {quests.length > 0 && totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPage(page - 1)}
+            disabled={page <= 1}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary disabled:opacity-50"
+          >
+            <ChevronLeft className="size-4" />
+            Prev
+          </button>
+          <span className="text-sm text-text-secondary">
+            Page <span className="font-medium text-text-primary">{page}</span> of{" "}
+            <span className="font-medium text-text-primary">{totalPages}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage(page + 1)}
+            disabled={page >= totalPages}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary disabled:opacity-50"
+          >
+            Next
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      )}
+
       {/* Pagination Controls */}
       {!isLoading && totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-4 border-t border-border mt-6">
@@ -218,7 +318,7 @@ function QuestsPageInner() {
             onClick={() => setPage(Math.max(1, page - 1))}
             disabled={page === 1}
             aria-label="Previous page"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-border bg-surface text-text-secondary hover:bg-background hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-border bg-bg-secondary text-text-secondary hover:bg-background hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="size-4" />
             Prev
@@ -256,7 +356,7 @@ function QuestsPageInner() {
             onClick={() => setPage(Math.min(totalPages, page + 1))}
             disabled={page === totalPages}
             aria-label="Next page"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-border bg-surface text-text-secondary hover:bg-background hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-md border border-border bg-bg-secondary text-text-secondary hover:bg-background hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Next
             <ChevronRight className="size-4" />
@@ -278,7 +378,7 @@ function QuestsPageInner() {
 export default function QuestsPage() {
   return (
     <Suspense fallback={
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     }>

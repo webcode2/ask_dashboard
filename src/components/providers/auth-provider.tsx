@@ -22,7 +22,7 @@ import {
 
 type AuthContextValue = {
   user: AdminUser | null;
-  isLoading: boolean;
+  isInitializing: boolean;
   authError: string | null;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
@@ -68,7 +68,7 @@ export function AuthProvider({
   initialUser?: AdminUser | null;
 }) {
   const [user, setUser] = useState<AdminUser | null>(initialUser);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const hydrateStaffProfile = useCallback(async () => {
@@ -80,23 +80,21 @@ export function AuthProvider({
 
   useEffect(() => {
     if (isAuthBypassEnabled()) {
-      setIsLoading(false);
+      setIsInitializing(false);
       return;
     }
 
     if (!isFirebaseConfigured()) {
-      setIsLoading(false);
+      setIsInitializing(false);
       setAuthError("Firebase auth is not configured.");
       return;
     }
 
     const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
-      setIsLoading(true);
-
       if (!firebaseUser) {
         setUser(null);
         setSessionCookie(false);
-        setIsLoading(false);
+        setIsInitializing(false);
         return;
       }
 
@@ -108,7 +106,7 @@ export function AuthProvider({
         setAuthError((error as Error).message || "Unable to verify staff access.");
         await logoutFirebase();
       } finally {
-        setIsLoading(false);
+        setIsInitializing(false);
       }
     });
 
@@ -172,14 +170,14 @@ export function AuthProvider({
   const value = useMemo(
     () => ({
       user,
-      isLoading,
+      isInitializing,
       authError,
       loginWithEmail,
       loginWithGoogle,
       logout,
       updateUser,
     }),
-    [user, isLoading, authError, loginWithEmail, loginWithGoogle, logout, updateUser],
+    [user, isInitializing, authError, loginWithEmail, loginWithGoogle, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

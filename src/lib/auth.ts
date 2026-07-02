@@ -48,3 +48,7 @@ export const rolePermissions: Record<AdminRole, string[]> = {
 export function canAccess(role: AdminRole, permission: string) {
   return rolePermissions[role]?.includes(permission) ?? false;
 }
+
+export function canPublishContent(role: AdminRole) {
+  return role === "superadmin" || role === "superEditor";
+}

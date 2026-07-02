@@ -174,7 +174,7 @@ export default function CreateQuestPage() {
         )}
       </div>
 
-      <section className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8 rounded-xl border border-border bg-surface p-6 shadow-sm">
+      <section className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8 rounded-xl border border-border bg-bg-secondary p-6 shadow-sm">
         <div className="flex-1">
           {isEditingWeek ? (
             <div className="space-y-4">
@@ -270,7 +270,7 @@ export default function CreateQuestPage() {
                   Intro Image <span className="font-normal italic">(Sent on Monday)</span>
                 </label>
                 {(localPreviewUrl || weekEditForm.introImageUrl) ? (
-                  <div className="relative w-full aspect-video mb-4 overflow-hidden rounded-md border border-border bg-surface">
+                  <div className="relative w-full aspect-video mb-4 overflow-hidden rounded-md border border-border bg-bg-secondary">
                     <img src={localPreviewUrl || weekEditForm.introImageUrl} className={cn("h-full w-full object-cover transition-all", isUploadingImage && "blur-sm opacity-50")} />
                     {isUploadingImage && <div className="absolute inset-0 flex items-center justify-center bg-black/5"><Loader2 className="size-8 animate-spin text-primary" /></div>}
                   </div>

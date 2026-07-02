@@ -85,7 +85,7 @@ export default function UsersPage() {
 
       </section>
 
-      <section className="rounded-lg border border-border bg-surface shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary shadow-sm">
         <div className="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search

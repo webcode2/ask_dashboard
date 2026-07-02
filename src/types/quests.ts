@@ -1,3 +1,5 @@
+import type { ContentAuthor } from "@/types/content";
+
 export interface QuestContent {
   weekNumber: number;
   status: 'draft' | 'published';
@@ -5,6 +7,8 @@ export interface QuestContent {
   weeklyChapterSpan?: string;
   weekIntro?: string;
   introImageUrl: string;
+  createdBy?: ContentAuthor | null;
+  publishedBy?: ContentAuthor | null;
   days: {
     monday?: {
       readingPortion?: string;

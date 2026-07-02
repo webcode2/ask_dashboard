@@ -32,6 +32,7 @@ import {
 } from "@/lib/api/themes";
 import { THEME_CATEGORIES, type Prayer } from "@/types/prayers";
 import { cn } from "@/lib/utils";
+import { ContentAttribution } from "@/components/ui/content-attribution";
 
 type ThemeEditForm = {
   displayName: string;
@@ -125,7 +126,7 @@ export default function ThemeDetailPage({
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     );
@@ -158,7 +159,7 @@ export default function ThemeDetailPage({
         Back to themes
       </Link>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-sm">
         <div className="border-b border-border bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_12%,transparent),transparent)] px-5 py-6 sm:px-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0 flex-1">
@@ -182,6 +183,11 @@ export default function ThemeDetailPage({
 
               <h1 className="mt-4 text-2xl font-bold text-primary sm:text-3xl">{theme.displayName}</h1>
               <p className="mt-2 font-mono text-xs text-text-secondary">themeId: {theme.themeId}</p>
+              <ContentAttribution
+                className="mt-2"
+                createdBy={theme.createdBy}
+                publishedBy={theme.publishedBy}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:w-auto">
@@ -362,7 +368,7 @@ export default function ThemeDetailPage({
           </div>
           <Link
             href={`/prayers/${encodeURIComponent(themeId)}/prayers/create?index=${nextPrayerIndex}`}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:bg-accent/10"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-bg-secondary px-3 text-xs font-semibold text-primary transition-colors hover:bg-accent/10"
           >
             <Plus className="size-4" />
             Add prayer #{nextPrayerIndex}
@@ -370,7 +376,7 @@ export default function ThemeDetailPage({
         </div>
 
         {prayersLoading ? (
-          <div className="flex h-40 items-center justify-center rounded-xl border border-border bg-surface">
+          <div className="flex h-40 items-center justify-center rounded-xl border border-border bg-bg-secondary">
             <Loader2 className="size-7 animate-spin text-accent" />
           </div>
         ) : prayers.length === 0 ? (

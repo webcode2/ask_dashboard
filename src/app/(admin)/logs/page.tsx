@@ -48,24 +48,29 @@ export default function DeliveryLogsPage() {
   const [typeFilter, setTypeFilter] = useState<"All" | DeliveryLogType>("All");
   const [userQuery, setUserQuery] = useState("");
   const [dutyFilter, setDutyFilter] = useState<"All" | "morning" | "reminder" | "quest">("All");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
 
   const logFilters = useMemo(
     () => ({
       status: tab === "failures" ? ("failed" as const) : statusFilter === "All" ? undefined : statusFilter,
       type: typeFilter === "All" ? undefined : typeFilter,
       userId: userQuery.trim() || undefined,
-      limit: 150,
+      page,
+      limit,
     }),
-    [tab, statusFilter, typeFilter, userQuery],
+    [tab, statusFilter, typeFilter, userQuery, page, limit],
   );
 
   const {
-    data: logs = [],
+    data,
     isLoading: logsLoading,
     error: logsError,
     refetch: refetchLogs,
     isFetching: logsFetching,
   } = useDeliveryLogs(logFilters);
+  const logs = data?.logs ?? [];
+  const totalPages = data?.totalPages ?? 1;
 
   const {
     data: summary,
@@ -87,21 +92,11 @@ export default function DeliveryLogsPage() {
   return (
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">Operations</p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            Delivery & Error Logs
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
-            Outbound message attempts, Twilio failures, and minuteTick dispatch runs. Logs
-            auto-expire after 30 days unless pinned.
-          </p>
-        </div>
         <button
           type="button"
           onClick={() => void refetchLogs()}
           disabled={logsFetching}
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent/10 disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-bg-secondary px-4 text-sm font-semibold text-primary transition-colors hover:bg-accent/10 disabled:opacity-60"
         >
           <RefreshCw className={cn("size-4", logsFetching && "animate-spin")} />
           Refresh
@@ -122,7 +117,7 @@ export default function DeliveryLogsPage() {
         </div>
       ) : null}
 
-      <section className="rounded-lg border border-border bg-surface shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary shadow-sm">
         <div className="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="inline-flex rounded-lg border border-border bg-background p-1">
             {(
@@ -215,6 +210,49 @@ export default function DeliveryLogsPage() {
           <DeliveryLogsTable logs={logs} onPin={(logId) => pinLog.mutate(logId)} pinning={pinLog.isPending} />
         )}
       </section>
+
+      {tab !== "dispatch" && (
+        <div className="flex items-center justify-between rounded-lg border border-border bg-bg-secondary px-4 py-3 text-sm">
+          <span className="text-text-secondary">
+            Page <span className="font-medium text-text-primary">{page}</span> of{" "}
+            <span className="font-medium text-text-primary">{totalPages}</span>
+          </span>
+          <div className="flex items-center gap-2">
+            <div className="mr-2 flex items-center gap-2 text-sm text-text-secondary">
+              <span>Per page</span>
+              <select
+                value={limit}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  setPage(1);
+                }}
+                className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-text-primary"
+              >
+                <option value={20}>20</option>
+                <option value={30}>30</option>
+                <option value={40}>40</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1 || logsFetching}
+              className="inline-flex h-9 items-center rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary disabled:opacity-50"
+            >
+              Prev
+            </button>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages || logsFetching}
+              className="inline-flex h-9 items-center rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -231,7 +269,7 @@ function SummaryCard({
   loading?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface px-4 py-4">
+    <div className="rounded-xl border border-border bg-bg-secondary px-4 py-4">
       <p className="text-xs font-medium text-text-secondary">{label}</p>
       {loading ? (
         <Loader2 className="mt-2 size-5 animate-spin text-accent" />

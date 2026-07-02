@@ -7,7 +7,6 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
-  FileText,
   Loader2,
   Smartphone,
   Users,
@@ -17,32 +16,114 @@ import {
   JourneyDistributionChart,
   PlatformGrowthChart,
   UserSourceChart,
+  pieColorForIndex,
 } from "@/components/dashboard/dashboard-charts";
+import { StatCube, type StatCubeTone } from "@/components/dashboard/stat-cube";
 import { useDashboardStats } from "@/lib/api/dashboard";
 import { useMorningDeliverySummary } from "@/lib/api/delivery-logs";
-import { formatLogTimestamp, statusBadgeClass } from "@/lib/delivery-logs";
+import { statusBadgeClass } from "@/lib/delivery-logs";
 import { cn } from "@/lib/utils";
 
 const toneClasses = {
   primary: "bg-primary text-background",
-  accent: "bg-accent/25 text-primary",
-  success: "bg-success/20 text-primary",
+  accent: "bg-[var(--glow-accent)] text-accent",
+  success: "bg-[var(--glow-accent)] text-success",
 };
 
 const panelClass =
-  "rounded-lg border border-border bg-surface p-5 shadow-[0_14px_42px_rgba(109,68,38,0.08)]";
+  "min-w-0 overflow-hidden rounded-2xl border border-border bg-bg-secondary p-5 shadow-sm";
 
 const groupIcons: Record<string, LucideIcon> = {
-  "Users & Audience": Users,
-  "Engagement & Retention": Activity,
-  "Daily Activity": FileText,
+  Users,
+  "Engagement today": Activity,
 };
 
 const groupTones: Record<string, "primary" | "accent" | "success"> = {
-  "Users & Audience": "primary",
-  "Engagement & Retention": "success",
-  "Daily Activity": "accent",
+  Users: "primary",
+  "Engagement today": "accent",
 };
+
+const deliveryStatConfig: Array<{
+  label: string;
+  key: "sent" | "failed" | "dispatched" | "dispatchRuns";
+  tone: StatCubeTone;
+}> = [
+  { label: "Sent", key: "sent", tone: "success" },
+  { label: "Failed", key: "failed", tone: "danger" },
+  { label: "Dispatched", key: "dispatched", tone: "accent" },
+  { label: "Runs", key: "dispatchRuns", tone: "primary" },
+];
+
+function MetricGroupCard({
+  category,
+  stats,
+  icon: Icon,
+  tone,
+}: {
+  category: string;
+  stats: Array<{ label: string; value: string; delta?: string }>;
+  icon: LucideIcon;
+  tone: "primary" | "accent" | "success";
+}) {
+  return (
+    <article className={panelClass}>
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cn(
+            "flex size-8 shrink-0 items-center justify-center rounded-lg",
+            toneClasses[tone],
+          )}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+        </span>
+        <h3 className="text-base font-semibold text-primary">{category}</h3>
+      </div>
+
+      <div
+        className={cn(
+          "mt-3 grid gap-1.5",
+          stats.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
+        )}
+      >
+        {stats.map((stat) => (
+          <StatCube key={stat.label} label={stat.label} value={stat.value} />
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function DonutLegend({
+  data,
+}: {
+  data: Array<{ name: string; value: number }>;
+}) {
+  return (
+    <div className="mt-2 grid w-full min-w-0 grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3 xl:grid-cols-4">
+      {data.map((item, index) => (
+        <div
+          key={item.name}
+          className="flex min-w-0 items-center gap-1.5"
+          title={`${item.name}: ${item.value.toLocaleString()}`}
+        >
+          <span
+            className="size-2 shrink-0 rounded-full"
+            style={{ backgroundColor: pieColorForIndex(index) }}
+            aria-hidden="true"
+          />
+          <div className="flex min-w-0 items-baseline gap-1 overflow-hidden">
+            <span className="truncate text-[11px] leading-tight text-text-secondary">
+              {item.name}
+            </span>
+            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-primary">
+              {item.value.toLocaleString()}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -77,7 +158,7 @@ export default function DashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     );
@@ -85,7 +166,7 @@ export default function DashboardPage() {
 
   if (error || !stats) {
     return (
-      <div className="rounded-lg border border-border bg-surface px-5 py-10 text-center text-sm text-red-600">
+      <div className="rounded-lg border border-border bg-bg-secondary px-5 py-10 text-center text-sm text-red-600">
         {(error as Error)?.message || "Failed to load dashboard stats."}
       </div>
     );
@@ -93,9 +174,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-border bg-surface px-6 py-6 shadow-[0_14px_42px_rgba(109,68,38,0.07)]">
+      <section className="rounded-2xl border border-border bg-bg-secondary px-6 py-6 shadow-sm">
         <p className="text-sm font-medium text-accent">Live overview</p>
-        <h2 className="mt-1 text-3xl font-bold text-primary sm:text-4xl flex flex-wrap items-baseline gap-1">
+        <h2 className="mt-1 font-serif text-3xl font-bold text-primary sm:text-4xl flex flex-wrap items-baseline gap-1">
           <span>{greetingTime}</span>
           <span className="text-2xl font-semibold tracking-tight text-primary/80 sm:text-3xl">
             {greetingMessage}
@@ -106,233 +187,164 @@ export default function DashboardPage() {
         </p>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {metricGroups.map((group) => {
-          const Icon = group.icon;
+      <div className="grid gap-4 sm:grid-cols-2">
+        {metricGroups.map((group) => (
+          <MetricGroupCard
+            key={group.category}
+            category={group.category}
+            stats={group.stats}
+            icon={group.icon}
+            tone={group.tone}
+          />
+        ))}
+      </div>
 
-          return (
-            <article
-              key={group.category}
-              className="flex flex-col rounded-lg border border-border bg-surface p-5 shadow-[0_12px_34px_rgba(109,68,38,0.07)]"
-            >
-              <div className="flex items-center gap-3 border-b border-border pb-4">
-                <span
-                  className={cn(
-                    "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                    toneClasses[group.tone],
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-semibold text-primary">
-                  {group.category}
-                </h3>
+      <section className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <article className={panelClass}>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold text-primary">Monthly Sign-ups</h3>
+                <p className="mt-1 text-sm text-text-secondary">
+                  New registered users over the last six months.
+                </p>
               </div>
-              <div className="mt-4 flex flex-1 flex-col gap-4">
-                {group.stats.map((stat) => (
-                  <div key={stat.label} className="flex justify-between items-center">
-                    <div>
-                      <p className="text-sm font-medium text-text-secondary">
-                        {stat.label}
+              <Activity className="size-5 text-accent" aria-hidden="true" />
+            </div>
+            <div className="mt-4">
+              <PlatformGrowthChart data={stats.platformGrowthData} />
+            </div>
+          </article>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <article className={panelClass}>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-semibold text-primary">Today&apos;s delivery pipeline</h3>
+                  <p className="mt-1 text-sm text-text-secondary">
+                    Morning card sends, failures, and dispatch activity.
+                  </p>
+                </div>
+                <AlertTriangle className="size-5 text-accent" aria-hidden="true" />
+              </div>
+
+              {deliveryLoading ? (
+                <div className="mt-6 flex h-24 items-center justify-center">
+                  <Loader2 className="size-6 animate-spin text-accent" />
+                </div>
+              ) : deliveryError ? (
+                <p className="mt-5 text-sm text-red-600 dark:text-red-400">
+                  {(deliveryError as Error).message || "Failed to load delivery summary."}
+                </p>
+              ) : (
+                <>
+                  <div className="mt-4 grid grid-cols-2 gap-1.5">
+                    {deliveryStatConfig.map((item) => (
+                      <StatCube
+                        key={item.label}
+                        label={item.label}
+                        value={deliverySummary?.[item.key] ?? 0}
+                        tone={item.tone}
+                      />
+                    ))}
+                  </div>
+
+                  {(deliverySummary?.recentFailures.length ?? 0) > 0 ? (
+                    <div className="mt-5 space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                        Recent failures
                       </p>
-                      <p className="mt-1 text-xl font-semibold text-primary">
-                        {stat.value}
-                      </p>
+                      {deliverySummary?.recentFailures.slice(0, 3).map((log) => (
+                        <div key={log.id} className="rounded-xl bg-surface px-3 py-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-medium text-primary">{log.userId}</span>
+                            <span
+                              className={cn(
+                                "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase",
+                                statusBadgeClass(log.status),
+                              )}
+                            >
+                              {log.type}
+                            </span>
+                          </div>
+                          <p className="mt-1 line-clamp-1 text-xs text-text-secondary">
+                            {log.error || log.twilioErrorMessage || log.skipReason || "Delivery failed"}
+                          </p>
+                        </div>
+                      ))}
                     </div>
-                    {stat.delta && (
-                      <span className="max-w-[120px] text-right text-xs text-text-secondary">
-                        {stat.delta}
-                      </span>
-                    )}
+                  ) : (
+                    <p className="mt-5 text-sm text-text-secondary">
+                      No morning delivery failures today.
+                    </p>
+                  )}
+
+                  <Link
+                    href="/logs"
+                    className="mt-5 inline-flex text-sm font-semibold text-accent transition-colors hover:text-primary"
+                  >
+                    View all delivery logs →
+                  </Link>
+                </>
+              )}
+            </article>
+
+            <article className={panelClass}>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-lg font-semibold text-primary">Recent Activity</h3>
+                  <p className="mt-1 text-sm text-text-secondary">
+                    Live highlights from current user activity.
+                  </p>
+                </div>
+                <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
+              </div>
+              <div className="mt-5 max-h-64 space-y-3 overflow-y-auto pr-1">
+                {stats.recentActivities.map((activity, index) => (
+                  <div
+                    key={activity}
+                    className="flex gap-3 rounded-xl bg-surface px-3 py-3"
+                  >
+                    <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-semibold text-primary">
+                      {index + 1}
+                    </span>
+                    <p className="text-sm leading-6 text-text-secondary">{activity}</p>
                   </div>
                 ))}
               </div>
             </article>
-          );
-        })}
-      </div>
-
-      <section className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
-        <article className={panelClass}>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-primary">Today&apos;s delivery pipeline</h3>
-              <p className="mt-1 text-sm text-text-secondary">
-                Morning card sends, failures, and dispatch activity.
-              </p>
-            </div>
-            <AlertTriangle className="size-5 text-accent" aria-hidden="true" />
           </div>
+        </div>
 
-          {deliveryLoading ? (
-            <div className="mt-6 flex h-24 items-center justify-center">
-              <Loader2 className="size-6 animate-spin text-accent" />
-            </div>
-          ) : deliveryError ? (
-            <p className="mt-5 text-sm text-red-600 dark:text-red-400">
-              {(deliveryError as Error).message || "Failed to load delivery summary."}
-            </p>
-          ) : (
-            <>
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  { label: "Sent", value: deliverySummary?.sent ?? 0 },
-                  { label: "Failed", value: deliverySummary?.failed ?? 0 },
-                  { label: "Dispatched", value: deliverySummary?.dispatched ?? 0 },
-                  { label: "Runs", value: deliverySummary?.dispatchRuns ?? 0 },
-                ].map((item) => (
-                  <div key={item.label} className="rounded-lg bg-background px-3 py-3">
-                    <p className="text-xs text-text-secondary">{item.label}</p>
-                    <p
-                      className={cn(
-                        "mt-1 text-xl font-semibold",
-                        item.label === "Failed" && item.value > 0 && "text-red-600 dark:text-red-400",
-                        item.label !== "Failed" && "text-primary",
-                      )}
-                    >
-                      {item.value.toLocaleString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {(deliverySummary?.recentFailures.length ?? 0) > 0 ? (
-                <div className="mt-5 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                    Recent failures
-                  </p>
-                  {deliverySummary?.recentFailures.slice(0, 5).map((log) => (
-                    <div key={log.id} className="rounded-lg bg-background px-3 py-2.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-medium text-primary">{log.userId}</span>
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase",
-                            statusBadgeClass(log.status),
-                          )}
-                        >
-                          {log.type}
-                        </span>
-                        <span className="text-[11px] text-text-secondary">
-                          {formatLogTimestamp(log.sentAt)}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-1 text-xs text-text-secondary">
-                        {log.error || log.twilioErrorMessage || log.skipReason || "Delivery failed"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mt-5 text-sm text-text-secondary">No morning delivery failures today.</p>
-              )}
-
-              <Link
-                href="/logs"
-                className="mt-5 inline-flex text-sm font-semibold text-accent transition-colors hover:text-primary"
-              >
-                View all delivery logs →
-              </Link>
-            </>
-          )}
-        </article>
-
-        <article className={panelClass}>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-primary">Recent Activity</h3>
-              <p className="mt-1 text-sm text-text-secondary">
-                Live highlights from current user activity.
-              </p>
-            </div>
-            <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
-          </div>
-          <div className="mt-5 max-h-80 space-y-3 overflow-y-auto pr-1">
-            {stats.recentActivities.map((activity, index) => (
-              <div
-                key={activity}
-                className="flex gap-3 rounded-lg bg-background px-3 py-3"
-              >
-                <span className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/20 text-xs font-semibold text-primary">
-                  {index + 1}
-                </span>
-                <p className="text-sm leading-6 text-text-secondary">
-                  {activity}
+        <div className="flex min-w-0 flex-col gap-4">
+          <article className={panelClass}>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold text-primary">User Status Split</h3>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Active, paused, and onboarding users.
                 </p>
               </div>
-            ))}
-          </div>
-        </article>
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <article className={panelClass}>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-primary">Monthly Sign-ups</h3>
-              <p className="mt-1 text-sm text-text-secondary">
-                New registered users over the last six months.
-              </p>
+              <Users className="size-5 text-accent" aria-hidden="true" />
             </div>
-            <Activity className="size-5 text-accent" aria-hidden="true" />
-          </div>
-          <div className="mt-4">
-            <PlatformGrowthChart data={stats.platformGrowthData} />
-          </div>
-        </article>
+            <UserSourceChart data={stats.userSourceData} />
+            <DonutLegend data={stats.userSourceData} />
+          </article>
 
-        <article className={panelClass}>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-primary">User Status Split</h3>
-              <p className="mt-1 text-sm text-text-secondary">
-                Active, paused, and onboarding users.
-              </p>
-            </div>
-            <Users className="size-5 text-accent" aria-hidden="true" />
-          </div>
-          <UserSourceChart data={stats.userSourceData} />
-          <div className="mt-2 space-y-2">
-            {stats.userSourceData.map((source) => (
-              <div
-                key={source.name}
-                className="flex items-center justify-between rounded-lg bg-background px-3 py-2 text-sm"
-              >
-                <span className="text-text-secondary">{source.name}</span>
-                <span className="font-semibold text-primary">
-                  {source.value.toLocaleString()}
-                </span>
-              </div>
-            ))}
-          </div>
-        </article>
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-2">
-        <article className={panelClass}>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-primary">
-                Journey Distribution
-              </h3>
-              <p className="mt-1 text-sm text-text-secondary">
-                Users grouped by current journey stage.
-              </p>
-            </div>
-            <Smartphone className="size-5 text-accent" aria-hidden="true" />
-          </div>
-          <JourneyDistributionChart data={stats.journeyDistribution} />
-          <div className="mt-2 grid gap-2 sm:grid-cols-3">
-            {stats.journeyDistribution.slice(0, 6).map((stage) => (
-              <div key={stage.name} className="rounded-lg bg-background p-3">
-                <p className="text-sm text-text-secondary">{stage.name}</p>
-                <p className="mt-1 font-semibold text-primary">
-                  {stage.value.toLocaleString()}
+          <article className={panelClass}>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold text-primary">Journey Distribution</h3>
+                <p className="mt-1 text-sm text-text-secondary">
+                  Users grouped by current journey stage.
                 </p>
               </div>
-            ))}
-          </div>
-        </article>
+              <Smartphone className="size-5 text-accent" aria-hidden="true" />
+            </div>
+            <JourneyDistributionChart data={stats.journeyDistribution} />
+            <DonutLegend data={stats.journeyDistribution} />
+          </article>
+        </div>
       </section>
     </div>
   );

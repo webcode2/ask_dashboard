@@ -79,4 +79,5 @@ export type DeliveryLogFilters = {
   userId?: string;
   since?: string;
   limit?: number;
+  page?: number;
 };

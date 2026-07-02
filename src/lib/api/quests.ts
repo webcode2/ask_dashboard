@@ -25,6 +25,11 @@ type QuestListResponse = {
   total: number;
 };
 
+export type QuestListFilters = {
+  weekNumber?: number;
+  level?: string;
+};
+
 function mergeQuest(existing: QuestContent | undefined, patch: Partial<QuestContent>): QuestContent {
   const base = existing || ({ weekNumber: patch.weekNumber || 0, days: {} } as QuestContent);
 
@@ -58,15 +63,36 @@ function updateQuestCaches(
   });
 }
 
-export function useQuests(page: number = 1, limit: number = 20) {
+function buildQuery(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+export function useQuests(
+  page: number = 1,
+  limit: number = 20,
+  filters: QuestListFilters = {},
+) {
   const cacheKey = questListCacheKey(page, limit);
 
   return useQuery({
-    queryKey: ["quests", page, limit],
+    queryKey: ["quests", page, limit, filters],
     queryFn: async (): Promise<QuestListResponse> => {
-      const res = await fetch(`${API_URL}/quests?page=${page}&limit=${limit}`, {
+      const res = await fetch(
+        `${API_URL}/quests${buildQuery({
+          page,
+          limit,
+          weekNumber: filters.weekNumber,
+          level: filters.level,
+        })}`,
+        {
         headers: await getAuthHeaders(),
-      });
+        },
+      );
       if (!res.ok) throw new Error("Failed to fetch quests");
 
       const data = await res.json();
@@ -77,10 +103,16 @@ export function useQuests(page: number = 1, limit: number = 20) {
         total: data.total || 0,
       };
 
-      writeQuestCache(cacheKey, result);
+      // Only cache "unfiltered" lists in localStorage.
+      if (!filters.weekNumber && !filters.level) {
+        writeQuestCache(cacheKey, result);
+      }
       return result;
     },
-    initialData: () => readQuestCache<QuestListResponse>(cacheKey),
+    initialData: () =>
+      !filters.weekNumber && !filters.level
+        ? readQuestCache<QuestListResponse>(cacheKey)
+        : undefined,
     placeholderData: keepPreviousData,
     staleTime: QUEST_STALE_TIME,
     gcTime: QUEST_GC_TIME,

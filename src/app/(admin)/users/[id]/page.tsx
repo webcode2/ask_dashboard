@@ -106,7 +106,7 @@ export default function UserDetailPage({
 
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     );
@@ -122,7 +122,7 @@ export default function UserDetailPage({
           <ArrowLeft className="size-4" />
           Back to users
         </Link>
-        <div className="rounded-lg border border-border bg-surface px-5 py-10 text-center text-sm text-red-600">
+        <div className="rounded-lg border border-border bg-bg-secondary px-5 py-10 text-center text-sm text-red-600">
           {(error as Error)?.message || "User not found."}
         </div>
       </div>
@@ -208,7 +208,7 @@ export default function UserDetailPage({
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+        <section className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
           <div className="mb-5 flex items-center justify-between">
             <h3 className="text-base font-semibold text-primary">Profile details</h3>
             <span
@@ -349,7 +349,7 @@ export default function UserDetailPage({
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+          <section className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
             <h3 className="text-base font-semibold text-primary">Journey snapshot</h3>
             <dl className="mt-4 space-y-3 text-sm">
               <SnapshotRow label="Vine stage" value={user.vineStage || "—"} />

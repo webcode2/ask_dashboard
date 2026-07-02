@@ -21,13 +21,20 @@ import {
 } from "@/components/prayers/form-field";
 import { DeleteModal } from "@/components/ui/delete-modal";
 import {
+  ContentAttribution,
+  PublishStatusBadge,
+} from "@/components/ui/content-attribution";
+import { useAuth } from "@/components/providers/auth-provider";
+import {
   useCreatePrayer,
   useDeletePrayer,
   usePrayer,
   useTheme,
   useUpdatePrayer,
 } from "@/lib/api/themes";
+import { canPublishContent } from "@/lib/auth";
 import { type PrayerCreatePayload } from "@/types/prayers";
+import type { PublishStatus } from "@/types/content";
 import { cn } from "@/lib/utils";
 
 type PrayerForm = PrayerCreatePayload & {
@@ -48,6 +55,7 @@ const emptyForm: PrayerForm = {
   reference: "",
   reflectionQuestion: "",
   index: 1,
+  status: "draft",
 };
 
 export function PrayerEditor({
@@ -62,6 +70,8 @@ export function PrayerEditor({
   defaultIndex?: number;
 }) {
   const router = useRouter();
+  const { user } = useAuth();
+  const canPublish = canPublishContent(user?.role ?? "editor");
 
   const { data: theme } = useTheme(themeId);
   const { data: prayer, isLoading, error } = usePrayer(themeId, isCreate ? "" : prayerId);
@@ -87,6 +97,7 @@ export function PrayerEditor({
         reference: prayer.reference || "",
         reflectionQuestion: prayer.reflectionQuestion || "",
         index: prayer.index || 1,
+        status: prayer.status === "published" ? "published" : "draft",
       });
     }
   }, [isCreate, prayer]);
@@ -109,9 +120,14 @@ export function PrayerEditor({
     event.preventDefault();
     setSaveError("");
 
+    const payload = {
+      ...form,
+      status: canPublish ? form.status : "draft",
+    } as PrayerForm;
+
     if (isCreate) {
       createPrayer.mutate(
-        { themeId, prayerId, data: form },
+        { themeId, prayerId, data: payload },
         {
           onSuccess: () => router.push(`/prayers/${encodeURIComponent(themeId)}`),
           onError: (mutationError) => {
@@ -123,7 +139,7 @@ export function PrayerEditor({
     }
 
     updatePrayer.mutate(
-      { themeId, prayerId, data: form },
+      { themeId, prayerId, data: payload },
       {
         onSuccess: () => router.push(`/prayers/${encodeURIComponent(themeId)}`),
         onError: (mutationError) => {
@@ -144,7 +160,7 @@ export function PrayerEditor({
 
   if (!isCreate && isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     );
@@ -177,7 +193,7 @@ export function PrayerEditor({
         Back to {theme?.displayName || "theme"}
       </Link>
 
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+      <section className="rounded-2xl border border-border bg-bg-secondary shadow-sm">
         <div className="border-b border-border bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_10%,transparent),transparent)] px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -185,6 +201,7 @@ export function PrayerEditor({
                 <span className="inline-flex rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
                   {isCreate ? "New prayer" : `Prayer #${form.index}`}
                 </span>
+                <PublishStatusBadge status={form.status} />
                 <span
                   className={cn(
                     "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
@@ -203,6 +220,13 @@ export function PrayerEditor({
                 {theme?.displayName || themeId}
                 {!isCreate ? ` · ${prayerId}` : ""}
               </p>
+              {!isCreate && prayer ? (
+                <ContentAttribution
+                  className="mt-2"
+                  createdBy={prayer.createdBy}
+                  publishedBy={prayer.publishedBy}
+                />
+              ) : null}
             </div>
 
             {!isCreate ? (
@@ -218,7 +242,10 @@ export function PrayerEditor({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <form
+          onSubmit={handleSubmit}
+          className="grid items-start gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_320px]"
+        >
           <div className="space-y-5">
             <FormSection
               title="Overview"
@@ -363,7 +390,43 @@ export function PrayerEditor({
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              {canPublish ? (
+                <label className="inline-flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        status:
+                          prev.status === "published" ? "draft" : ("published" as PublishStatus),
+                      }))
+                    }
+                    className={cn(
+                      "relative inline-flex h-6 w-11 rounded-full transition-colors",
+                      form.status === "published" ? "bg-success" : "bg-border",
+                    )}
+                    aria-checked={form.status === "published"}
+                    role="switch"
+                  >
+                    <span
+                      className={cn(
+                        "absolute top-0.5 size-5 rounded-full bg-background shadow transition-transform",
+                        form.status === "published" ? "translate-x-5" : "translate-x-0.5",
+                      )}
+                    />
+                  </button>
+                  <span className="text-sm font-medium text-primary">
+                    {form.status === "published" ? "Published" : "Draft"}
+                  </span>
+                </label>
+              ) : (
+                <p className="text-sm text-text-secondary">
+                  Saved as draft. A super editor must publish before users receive this prayer.
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 disabled={createPrayer.isPending || updatePrayer.isPending}
@@ -382,27 +445,30 @@ export function PrayerEditor({
               >
                 Cancel
               </Link>
+              </div>
             </div>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-xl border border-border bg-background p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                Live preview
-              </p>
-              <p className="mt-1 text-xs leading-5 text-text-secondary">
-                Approximate layout of content blocks as they appear in the bot flow.
-              </p>
-            </div>
+          <aside className="scroll-indicator lg:sticky lg:top-4 lg:z-10 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:overscroll-y-contain">
+            <div className="space-y-4 pr-1">
+              <div className="rounded-xl border border-border bg-background p-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
+                  Live preview
+                </p>
+                <p className="mt-1 text-xs leading-5 text-text-secondary">
+                  Approximate layout of content blocks as they appear in the bot flow.
+                </p>
+              </div>
 
-            <ContentPreview label="Prayer" value={form.prayerText} />
-            <ContentPreview label="Declaration" value={form.declarationText} />
-            <ContentPreview label="Verse" value={form.verse} />
-            <ContentPreview label="Reference" value={form.reference} emptyLabel="No reference" />
-            <ContentPreview label="Reflection" value={form.reflectionQuestion} />
-            {form.declarationAudioUrl.trim() ? (
-              <ContentPreview label="Audio" value={form.declarationAudioUrl} />
-            ) : null}
+              <ContentPreview label="Prayer" value={form.prayerText} />
+              <ContentPreview label="Declaration" value={form.declarationText} />
+              <ContentPreview label="Verse" value={form.verse} />
+              <ContentPreview label="Reference" value={form.reference} emptyLabel="No reference" />
+              <ContentPreview label="Reflection" value={form.reflectionQuestion} />
+              {form.declarationAudioUrl.trim() ? (
+                <ContentPreview label="Audio" value={form.declarationAudioUrl} />
+              ) : null}
+            </div>
           </aside>
         </form>
       </section>

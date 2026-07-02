@@ -74,15 +74,9 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto w-full">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">Admin Profile</p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            My Profile
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-text-secondary">
-            View your account details and update your credentials.
-          </p>
-        </div>
+        <p className="max-w-2xl text-sm leading-6 text-text-secondary">
+          View your account details and update your credentials.
+        </p>
         {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
@@ -107,7 +101,7 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm">
+      <form onSubmit={handleSave} className="overflow-hidden rounded-lg border border-border bg-bg-secondary shadow-sm">
         <div className="border-b border-border bg-accent/5 px-6 py-8">
           <div className="flex items-center gap-5">
             <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-background">

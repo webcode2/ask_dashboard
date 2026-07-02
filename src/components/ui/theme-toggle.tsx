@@ -36,7 +36,7 @@ export function ThemeToggle({
         onClick={() => setTheme(isDark ? "light" : "dark")}
         title={label}
         aria-label={label}
-        className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-surface text-text-secondary transition-colors hover:bg-accent/10 hover:text-primary"
+        className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-bg-secondary text-text-secondary transition-colors hover:bg-accent/10 hover:text-primary"
       >
         {isDark ? (
           <Sun className="size-4 shrink-0" aria-hidden="true" />

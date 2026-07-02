@@ -2,27 +2,56 @@
 @config "../../tailwind.config.ts";
 
 :root {
-  --background: #fff8ec;
-  --foreground: #4e3421;
-  --primary: #6d4426;
-  --accent: #f0b35e;
-  --success: #4fb477;
-  --surface: #ffffff;
-  --border: #eed8bd;
-  --text-primary: #4e3421;
-  --text-secondary: #9a755a;
+  /* Ask Adonai brand palette — match ask_landing/src/index.css exactly */
+  --cedar: #3b2c1e;
+  --amber: #c4956a;
+  --sage: #6ba882;
+  --cream: #fdf8f3;
+
+  --bg-primary: var(--cream);
+  --bg-secondary: #f5ebe0;
+  --surface: #fffefb;
+
+  /* Dashboard aliases */
+  --background: var(--bg-primary);
+  --foreground: var(--cedar);
+  --primary: var(--cedar);
+  --accent: var(--amber);
+  --accent-dark: var(--cedar);
+  --gold: var(--amber);
+  --gold-dark: #a67c52;
+  --success: var(--sage);
+
+  --text-primary: var(--cedar);
+  --text-secondary: #5c4a3a;
+  --text-muted: #7a6658;
+
+  --border: rgba(196, 149, 106, 0.35);
+  --glow-primary: rgba(59, 44, 30, 0.12);
+  --glow-accent: rgba(196, 149, 106, 0.25);
 }
 
 .dark {
-  --background: #1a1512;
-  --foreground: #fcf4ec;
-  --primary: #eed8bd;
-  --accent: #dca350;
-  --success: #3aa666;
-  --surface: #241d18;
-  --border: #3b2c20;
-  --text-primary: #fcf4ec;
-  --text-secondary: #c2a088;
+  --bg-primary: var(--cedar);
+  --bg-secondary: color-mix(in srgb, var(--cedar) 88%, var(--amber) 12%);
+  --surface: color-mix(in srgb, var(--cream) 12%, var(--cedar));
+
+  --background: var(--bg-secondary);
+  --foreground: var(--cream);
+  --primary: var(--cream);
+  --accent: var(--amber);
+  --accent-dark: var(--cream);
+  --gold: var(--amber);
+  --gold-dark: var(--amber);
+  --success: var(--sage);
+
+  --text-primary: var(--cream);
+  --text-secondary: var(--amber);
+  --text-muted: color-mix(in srgb, var(--cream) 65%, var(--sage) 35%);
+
+  --border: rgba(196, 149, 106, 0.35);
+  --glow-primary: rgba(196, 149, 106, 0.18);
+  --glow-accent: rgba(107, 168, 130, 0.22);
 }
 
 @theme inline {
@@ -30,12 +59,19 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
   --color-success: var(--success);
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
-  --font-sans: var(--font-geist-sans);
+  --color-text-muted: var(--text-muted);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -44,14 +80,59 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  margin: 0;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s, color 0.3s;
+  overflow-x: hidden;
+}
+
+/* Landing-style warm backdrop in light mode */
+html:not(.dark) body {
+  background-image:
+    radial-gradient(ellipse 90% 70% at 0% 0%, rgba(196, 149, 106, 0.1), transparent 55%),
+    radial-gradient(ellipse 70% 55% at 100% 15%, rgba(107, 168, 130, 0.07), transparent 50%),
+    linear-gradient(
+      180deg,
+      var(--bg-primary) 0%,
+      color-mix(in srgb, var(--bg-secondary) 35%, var(--bg-primary)) 100%
+    );
+  background-attachment: fixed;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 90% 70% at 0% 0%, rgba(196, 149, 106, 0.12), transparent 55%),
+    radial-gradient(ellipse 70% 55% at 100% 15%, rgba(107, 168, 130, 0.09), transparent 50%),
+    linear-gradient(
+      180deg,
+      var(--bg-primary) 0%,
+      var(--bg-secondary) 100%
+    );
+  background-attachment: fixed;
+}
+
+/* Reduce heavy shadows in dark mode for a cleaner UI */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl,
+.dark .shadow-2xl,
+.dark .shadow-inner {
+  box-shadow: none !important;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 35%, white);
-  color: var(--primary);
+  background: color-mix(in srgb, var(--accent) 35%, var(--cream));
+  color: var(--cedar);
+}
+
+.dark ::selection {
+  background: color-mix(in srgb, var(--accent) 40%, var(--cedar));
+  color: var(--cream);
 }
 
 button,
@@ -63,7 +144,7 @@ select {
 }
 
 .scroll-indicator {
-  scrollbar-color: var(--accent) color-mix(in srgb, var(--border) 55%, white);
+  scrollbar-color: var(--accent) color-mix(in srgb, var(--border) 55%, var(--cream));
   scrollbar-width: thin;
 }
 
@@ -73,7 +154,7 @@ select {
 
 .scroll-indicator::-webkit-scrollbar-track {
   border-radius: 999px;
-  background: color-mix(in srgb, var(--border) 55%, white);
+  background: color-mix(in srgb, var(--border) 55%, var(--cream));
 }
 
 .scroll-indicator::-webkit-scrollbar-thumb {

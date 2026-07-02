@@ -21,7 +21,8 @@ export function useThemes() {
   return useQuery({
     queryKey: ["themes"],
     queryFn: async (): Promise<PrayerTheme[]> => {
-      const res = await fetch(`${API_URL}/themes`, { headers: await getAuthHeaders() });
+      // Keep existing behavior (fetch "everything") but via paginated API.
+      const res = await fetch(`${API_URL}/themes?page=1&limit=200`, { headers: await getAuthHeaders() });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
         throw new Error(errorData.error || "Failed to fetch themes");
@@ -136,7 +137,8 @@ export function useThemePrayers(themeId: string) {
   return useQuery({
     queryKey: ["themes", themeId, "prayers"],
     queryFn: async (): Promise<Prayer[]> => {
-      const res = await fetch(`${buildThemePath(themeId)}/prayers`, {
+      // Keep existing behavior (fetch "everything") but via paginated API.
+      const res = await fetch(`${buildThemePath(themeId)}/prayers?page=1&limit=200`, {
         headers: await getAuthHeaders(),
       });
       if (!res.ok) {

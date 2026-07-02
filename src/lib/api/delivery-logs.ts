@@ -19,20 +19,31 @@ function buildQuery(params: Record<string, string | number | undefined>): string
 export function useDeliveryLogs(filters: DeliveryLogFilters = {}) {
   return useQuery({
     queryKey: ["delivery-logs", filters],
-    queryFn: async (): Promise<DeliveryLog[]> => {
+    queryFn: async (): Promise<{
+      logs: DeliveryLog[];
+      total: number;
+      page: number;
+      totalPages: number;
+    }> => {
       const res = await fetch(
         `${API_URL}/delivery-logs${buildQuery({
           type: filters.type,
           status: filters.status,
           userId: filters.userId,
           since: filters.since,
-          limit: filters.limit ?? 100,
+          page: filters.page,
+          limit: filters.limit ?? 20,
         })}`,
         { headers: await getAuthHeaders() },
       );
       if (!res.ok) throw new Error(await parseApiError(res, "Failed to fetch delivery logs"));
       const data = await res.json();
-      return data.logs ?? [];
+      return {
+        logs: data.logs ?? [],
+        total: data.total ?? (data.logs?.length ?? 0),
+        page: data.page ?? 1,
+        totalPages: data.totalPages ?? 1,
+      };
     },
     staleTime: 30_000,
   });

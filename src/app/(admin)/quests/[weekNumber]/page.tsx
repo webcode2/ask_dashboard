@@ -18,6 +18,7 @@ import {
 import { type QuestContent } from "@/types/quests";
 import { useEffect, useState, use } from "react";
 import { cn } from "@/lib/utils";
+import { ContentAttribution } from "@/components/ui/content-attribution";
 import {
   useQuest,
   useRefreshQuest,
@@ -218,7 +219,7 @@ export default function QuestDetailsPage({
 
   if (isLoading && !quest) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
         <Loader2 className="size-8 animate-spin text-accent" />
       </div>
     );
@@ -234,7 +235,7 @@ export default function QuestDetailsPage({
           <ArrowLeft className="size-4" />
           Back to Quests
         </Link>
-        <div className="rounded-xl border border-border bg-surface p-6 text-center">
+        <div className="rounded-xl border border-border bg-bg-secondary p-6 text-center">
           <p className="text-red-600">Quest not found or error loading.</p>
         </div>
       </div>
@@ -257,7 +258,7 @@ export default function QuestDetailsPage({
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing || isFetching}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:text-primary disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-bg-secondary px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:text-primary disabled:opacity-50"
           >
             <RefreshCw
               className={cn("size-4", (isRefreshing || isFetching) && "animate-spin")}
@@ -277,7 +278,7 @@ export default function QuestDetailsPage({
         </div>
       </div>
 
-      <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+      <section className="rounded-xl border border-border bg-bg-secondary p-6 shadow-sm">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <div className="flex-1">
             {isEditingWeek ? (
@@ -372,6 +373,11 @@ export default function QuestDetailsPage({
                 <p className="mt-3 max-w-3xl whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
                   {quest.weekIntro || "No introduction added yet."}
                 </p>
+                <ContentAttribution
+                  className="mt-3"
+                  createdBy={quest.createdBy}
+                  publishedBy={quest.publishedBy}
+                />
               </>
             )}
           </div>
@@ -410,7 +416,7 @@ export default function QuestDetailsPage({
                       disabled={isUploadingImage}
                       className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
                     />
-                    <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-primary">
+                    <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-bg-secondary px-3 py-2 text-sm font-medium text-primary">
                       {isUploadingImage ? (
                         <Loader2 className="size-4 animate-spin" />
                       ) : (

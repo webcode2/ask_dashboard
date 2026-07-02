@@ -8,6 +8,7 @@ const protectedRoutes = [
   "/broadcasts",
   "/staffs",
   "/profile",
+  "/logs",
 ];
 
 export function proxy(request: NextRequest) {
@@ -40,5 +41,6 @@ export const config = {
     "/broadcasts/:path*",
     "/staffs/:path*",
     "/profile/:path*",
+    "/logs/:path*",
   ],
 };

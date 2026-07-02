@@ -15,6 +15,10 @@ import {
 import { type Prayer } from "@/types/prayers";
 import { cn } from "@/lib/utils";
 import { ContentPreview } from "./form-field";
+import {
+  ContentAttribution,
+  PublishStatusBadge,
+} from "@/components/ui/content-attribution";
 
 const CONTENT_FIELDS: Array<{
   key: keyof Prayer;
@@ -65,6 +69,7 @@ export function PrayerContentCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="text-base font-semibold text-primary">{prayer.title || "Untitled prayer"}</h4>
+              <PublishStatusBadge status={prayer.status} />
               {prayer.reference ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent">
                   <BookOpen className="size-3" />
@@ -76,6 +81,12 @@ export function PrayerContentCard({
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-secondary">
               {prayer.prayerText?.trim() || "No prayer text added yet."}
             </p>
+
+            <ContentAttribution
+              className="mt-2"
+              createdBy={prayer.createdBy}
+              publishedBy={prayer.publishedBy}
+            />
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <span

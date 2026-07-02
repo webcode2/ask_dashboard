@@ -1,6 +1,6 @@
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://us-central1-askwhatsappbot.cloudfunctions.net/adminApi";
+  "https://us-central1-askwhatsappbot-5182e.cloudfunctions.net/adminApi";
 export const API_URL = `${API_BASE}/admin`;
 
 export async function getAuthHeaders(): Promise<Record<string, string>> {

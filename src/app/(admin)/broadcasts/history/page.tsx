@@ -55,7 +55,7 @@ export default function BroadcastHistoryPage() {
       <div className="flex items-center gap-3">
         <Link
           href="/broadcasts"
-          className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:bg-background hover:text-primary"
+          className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-bg-secondary text-text-secondary transition-colors hover:bg-background hover:text-primary"
           title="Back to Broadcasts"
         >
           <ArrowLeft className="size-5" />
@@ -70,7 +70,7 @@ export default function BroadcastHistoryPage() {
         </div>
       </div>
 
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-lg bg-accent/20 text-primary">

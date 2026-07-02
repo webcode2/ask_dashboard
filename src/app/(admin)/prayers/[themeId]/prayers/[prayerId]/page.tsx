@@ -26,7 +26,7 @@ export default function EditPrayerPage({
   return (
     <Suspense
       fallback={
-        <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-surface">
+        <div className="flex h-64 items-center justify-center rounded-xl border border-border bg-bg-secondary">
           <Loader2 className="size-8 animate-spin text-accent" />
         </div>
       }

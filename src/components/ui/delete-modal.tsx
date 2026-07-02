@@ -23,7 +23,7 @@ export function DeleteModal({ isOpen, onClose, onConfirm, title, description }: 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
       <div 
-        className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-lg relative animate-in fade-in zoom-in duration-200"
+        className="w-full max-w-md rounded-xl border border-border bg-bg-secondary p-6 shadow-lg relative animate-in fade-in zoom-in duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">

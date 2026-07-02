@@ -14,6 +14,11 @@ import {
   notificationTracks,
   recentBroadcasts,
 } from "@/lib/mock-data/broadcasts";
+import { isExperimentalBroadcastsEnabled } from "@/lib/feature-flags";
+import {
+  ExperimentalBadge,
+  ExperimentalNotice,
+} from "@/components/ui/experimental-notice";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
@@ -29,22 +34,25 @@ export default function BroadcastsPage() {
     [selectedTrackId],
   );
 
+  const experimentalEnabled = isExperimentalBroadcastsEnabled();
+
   return (
     <div className="space-y-6">
+      {experimentalEnabled ? (
+        <ExperimentalNotice
+          title="Broadcast publishing is experimental"
+          description="Compose and preview notifications here. Delivery is not connected to production yet — sends remain simulated until this feature graduates from preview."
+        />
+      ) : null}
+
       <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">
-            Broadcasts & communications
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            Publish Notification
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
+        <div className="flex-1">
+          <p className="max-w-2xl text-sm leading-6 text-text-secondary">
             Create and send notifications across up to five audience tracks:
             bots, apps, both, paused bot users, or journey-stage users.
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-surface px-4 py-3">
+        <div className="rounded-lg border border-border bg-bg-secondary px-4 py-3">
           <p className="text-xs text-text-secondary">Selected Reach</p>
           <p className="mt-1 text-2xl font-semibold text-primary">
             {selectedTrack?.reach}
@@ -52,8 +60,18 @@ export default function BroadcastsPage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-6">
-        <article className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+      {!experimentalEnabled ? (
+        <section className="rounded-2xl border border-dashed border-amber-500/50 bg-amber-50 px-6 py-14 text-center dark:border-amber-400/40 dark:bg-amber-500/10">
+          <ExperimentalBadge className="mx-auto" />
+          <h3 className="mt-4 text-lg font-semibold text-primary">Broadcasts preview is disabled</h3>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-text-secondary">
+            Set <code className="rounded bg-background px-1.5 py-0.5 text-xs">NEXT_PUBLIC_EXPERIMENTAL_BROADCASTS=true</code> in{" "}
+            <code className="rounded bg-background px-1.5 py-0.5 text-xs">.env.local</code> to enable the experimental composer.
+          </p>
+        </section>
+      ) : (
+      <div className="flex flex-col gap-6">
+        <article className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-lg bg-accent/20 text-primary">
               <BellRing className="size-5" aria-hidden="true" />
@@ -113,16 +131,19 @@ export default function BroadcastsPage() {
           </div>
         </article>
 
-        <article className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+        <article className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-lg bg-success/20 text-primary">
                 <Megaphone className="size-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-lg font-semibold text-primary">
-                  Notification Composer
-                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg font-semibold text-primary">
+                    Notification Composer
+                  </h3>
+                  <ExperimentalBadge />
+                </div>
                 <p className="text-sm text-text-secondary">
                   Publishing to {selectedTrack?.audience}.
                 </p>
@@ -240,7 +261,7 @@ export default function BroadcastsPage() {
 
             <aside className="rounded-lg border border-border bg-background p-4">
               <p className="text-sm font-semibold text-primary">Preview</p>
-              <div className="mt-4 rounded-lg border border-border bg-surface p-4">
+              <div className="mt-4 rounded-lg border border-border bg-bg-secondary p-4">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-background">
                     <Megaphone className="size-4" aria-hidden="true" />
@@ -285,17 +306,18 @@ export default function BroadcastsPage() {
 
               <button
                 type="button"
-                className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-background transition-colors hover:bg-text-primary"
+                disabled
+                title="Experimental preview — delivery is not live yet"
+                className="mt-5 inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-primary/70 px-4 text-sm font-semibold text-background"
               >
                 <Send className="size-4" aria-hidden="true" />
-                Publish Notification
+                Preview send (experimental)
               </button>
             </aside>
           </div>
         </article>
-      </section>
 
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary p-5 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="size-5 text-success hidden sm:block" aria-hidden="true" />
@@ -349,6 +371,8 @@ export default function BroadcastsPage() {
           </table>
         </div>
       </section>
+      </div>
+      )}
     </div>
   );
 }

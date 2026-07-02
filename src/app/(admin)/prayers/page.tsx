@@ -21,6 +21,7 @@ import {
 } from "@/lib/api/themes";
 import { type PrayerTheme } from "@/types/prayers";
 import { cn } from "@/lib/utils";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 
 type ViewMode = "list" | "grid";
 
@@ -59,14 +60,14 @@ function ThemeCard({
         type="button"
         onClick={() => onToggleAvailability(theme)}
         disabled={isUpdating}
-        className="inline-flex h-9 items-center rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-primary transition-colors hover:bg-accent/10"
+        className="inline-flex h-9 items-center rounded-lg border border-border bg-bg-secondary px-3 text-xs font-semibold text-primary transition-colors hover:bg-accent/10"
       >
         {theme.available ? "Hide" : "Show"}
       </button>
       <button
         type="button"
         onClick={() => onDelete(theme)}
-        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+        className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-bg-secondary text-text-secondary transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
         aria-label={`Delete ${theme.displayName}`}
       >
         <Trash2 className="size-4" />
@@ -115,7 +116,7 @@ export default function PrayersPage() {
 
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
-  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [viewMode, setViewMode] = useLocalStorage<ViewMode>("prayer-list-view", "grid");
   const [deletingTheme, setDeletingTheme] = useState<PrayerTheme | null>(null);
 
   const categories = useMemo(() => {
@@ -170,20 +171,14 @@ export default function PrayersPage() {
   return (
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">
-            KNOCK prayer themes
-          </p>
-          <h2 className="mt-1 text-xl font-semibold text-primary sm:text-2xl">
-            Prayer Theme Management
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-text-secondary">
+        <div className="flex-1">
+          <p className="max-w-2xl text-sm leading-6 text-text-secondary">
             Manage theme ordering, availability toggles, and daily prayer content
             for the KNOCK menu and journey cards.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="rounded-lg border border-border bg-surface px-4 py-3">
+          <div className="rounded-lg border border-border bg-bg-secondary px-4 py-3">
             <p className="text-xs text-text-secondary">Total Themes</p>
             <p className="mt-1 text-2xl font-semibold text-primary">
               {themes.length}
@@ -200,7 +195,7 @@ export default function PrayersPage() {
         </div>
       </section>
 
-      <section className="rounded-lg border border-border bg-surface shadow-sm">
+      <section className="rounded-lg border border-border bg-bg-secondary shadow-sm">
         <div className="flex flex-col gap-3 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
             <Search
