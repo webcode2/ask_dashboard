@@ -12,6 +12,7 @@ import {
   MessageSquareQuote,
   Sparkles,
   Trash2,
+  Upload,
 } from "lucide-react";
 import {
   ContentPreview,
@@ -36,6 +37,7 @@ import { canPublishContent } from "@/lib/auth";
 import { type PrayerCreatePayload } from "@/types/prayers";
 import type { PublishStatus } from "@/types/content";
 import { cn } from "@/lib/utils";
+import { uploadPrayerAudio } from "@/lib/uploadMedia";
 
 type PrayerForm = PrayerCreatePayload & {
   prayerText: string;
@@ -81,6 +83,8 @@ export function PrayerEditor({
 
   const [saveError, setSaveError] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isUploadingAudio, setIsUploadingAudio] = useState(false);
+  const [audioUploadError, setAudioUploadError] = useState("");
   const [form, setForm] = useState<PrayerForm>({
     ...emptyForm,
     index: defaultIndex,
@@ -156,6 +160,24 @@ export function PrayerEditor({
         onSuccess: () => router.push(`/prayers/${encodeURIComponent(themeId)}`),
       },
     );
+  };
+
+  const handleAudioUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingAudio(true);
+    setAudioUploadError("");
+
+    try {
+      const publicUrl = await uploadPrayerAudio(file, themeId, prayerId);
+      setForm((prev) => ({ ...prev, declarationAudioUrl: publicUrl }));
+    } catch (err) {
+      setAudioUploadError((err as Error).message || "Failed to upload audio");
+    } finally {
+      setIsUploadingAudio(false);
+      event.target.value = "";
+    }
   };
 
   if (!isCreate && isLoading) {
@@ -369,18 +391,47 @@ export function PrayerEditor({
                 />
               </FormField>
 
-              <FormField label="Declaration audio URL">
-                <input
-                  value={form.declarationAudioUrl}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      declarationAudioUrl: event.target.value,
-                    }))
-                  }
-                  placeholder="https://..."
-                  className={prayerInputClassName}
-                />
+              <FormField
+                label="Declaration audio"
+                hint="Upload a file or paste a URL. Replacing audio overwrites the stored file on save."
+              >
+                <div className="space-y-3">
+                  <label
+                    className={cn(
+                      "relative flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-background px-4 py-6 text-sm font-medium text-text-secondary transition-colors hover:border-accent hover:text-accent",
+                      isUploadingAudio && "pointer-events-none opacity-60",
+                    )}
+                  >
+                    {isUploadingAudio ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Upload className="size-4" />
+                    )}
+                    {isUploadingAudio ? "Uploading audio..." : "Upload audio file"}
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      onChange={handleAudioUpload}
+                      disabled={isUploadingAudio}
+                      className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                    />
+                  </label>
+
+                  <input
+                    value={form.declarationAudioUrl}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        declarationAudioUrl: event.target.value,
+                      }))
+                    }
+                    placeholder="https://..."
+                    className={prayerInputClassName}
+                  />
+                </div>
+                {audioUploadError ? (
+                  <p className="mt-2 text-xs text-red-600">{audioUploadError}</p>
+                ) : null}
               </FormField>
             </FormSection>
 

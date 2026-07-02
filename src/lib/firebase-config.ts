@@ -1,5 +1,5 @@
 const projectId =
-  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "askwhatsappbot-5182e";
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "askwhatsappbot";
 
 /** Firebase Hosting domain that actually serves /__/auth/* */
 export const firebaseProjectHost =
@@ -8,12 +8,14 @@ export const firebaseProjectHost =
 
 /**
  * Domain used by Firebase Auth (Google popup/redirect).
- * Local dev: falls back to firebaseProjectHost — add "localhost" in Firebase authorized domains.
- * Production: set NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=dashboard.askadonai.com on the host.
+ *
+ * Use the Firebase Hosting domain (…firebaseapp.com), not the dashboard custom domain.
+ * The dashboard origin (e.g. dashboard.askadonai.com) goes in Firebase → Authorized domains.
+ * Using the custom dashboard host here causes Google Error 400: redirect_uri_mismatch
+ * unless you manually add https://<dashboard>/__/auth/handler to the GCP OAuth client.
  */
 export const firebaseAuthDomain =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
-  (projectId === "askwhatsappbot" ? "dashboard.askadonai.com" : firebaseProjectHost);
+  process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || firebaseProjectHost;
 
 /**
  * Firebase web client config — auth only.

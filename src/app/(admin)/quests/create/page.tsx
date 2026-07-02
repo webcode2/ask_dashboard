@@ -7,7 +7,7 @@ import { type QuestContent } from "@/types/quests";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useCreateQuest } from "@/lib/api/quests";
-import { uploadFileToR2 } from "@/lib/uploadMedia";
+import { uploadQuestIntroImage } from "@/lib/uploadMedia";
 
 export default function CreateQuestPage() {
   const router = useRouter();
@@ -56,7 +56,7 @@ export default function CreateQuestPage() {
     setUploadError("");
 
     try {
-      const finalUrl = await uploadFileToR2(file);
+      const finalUrl = await uploadQuestIntroImage(file, weekEditForm.weekNumber);
       setWeekEditForm((prev) => ({ ...prev, introImageUrl: finalUrl }));
     } catch (err) {
       const error = err as Error;

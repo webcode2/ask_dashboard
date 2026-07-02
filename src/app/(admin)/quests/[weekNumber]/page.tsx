@@ -25,7 +25,7 @@ import {
   useUpdateQuest,
   useDeleteQuest,
 } from "@/lib/api/quests";
-import { uploadFileToR2 } from "@/lib/uploadMedia";
+import { uploadQuestIntroImage } from "@/lib/uploadMedia";
 import { DeleteModal } from "@/components/ui/delete-modal";
 import { cleanDayPayload, QUEST_DAYS_CONFIG } from "@/lib/quests/days-config";
 
@@ -120,7 +120,7 @@ export default function QuestDetailsPage({
     setUploadError("");
 
     try {
-      const finalUrl = await uploadFileToR2(file);
+      const finalUrl = await uploadQuestIntroImage(file, weekEditForm.weekNumber);
       setWeekEditForm((prev) => ({ ...prev, introImageUrl: finalUrl }));
     } catch (err) {
       setUploadError((err as Error).message || "Failed to upload image");
